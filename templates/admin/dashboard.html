@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Utilisateurs</h2>
+<table class="table">
+  <tr><th>Nom</th><th>Email</th><th>Rôle</th><th></th></tr>
+  {% for u in users %}
+  <tr><td>{{ u.nom }}</td><td>{{ u.email }}</td><td>{{ u.role }}</td><td>
+    {% if u.role != 'admin' %}<form method="post" action="{{ url_for('admin.delete_user', user_id=u.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-danger">Supprimer</button></form>{% endif %}
+  </td></tr>
+  {% endfor %}
+</table>
+<h2>Cours ({{ courses|length }})</h2>
+<table class="table">
+  {% for c in courses %}
+  <tr><td>{{ c.titre }}</td><td>{{ c.teacher.nom }}</td><td>
+    <form method="post" action="{{ url_for('admin.delete_course', course_id=c.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-danger">Supprimer</button></form>
+  </td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

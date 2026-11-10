@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Forum : {{ course.titre }}</h2>
+<form method="post" class="mb-4">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <textarea class="form-control mb-2" name="contenu" rows="3" placeholder="Votre message" required></textarea>
+  <button class="btn btn-primary">Publier</button>
+</form>
+{% for p in posts %}
+<div class="card mb-2"><div class="card-body">
+  <strong>{{ p.author.nom }}</strong> <small class="text-muted">{{ p.author.role }} · {{ p.date_post.strftime('%d/%m/%Y %H:%M') }}</small>
+  <p class="mb-0">{{ p.contenu }}</p>
+</div></div>
+{% else %}<p>Aucun message.</p>{% endfor %}
+{% endblock %}

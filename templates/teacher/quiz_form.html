@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Nouveau quiz pour « {{ course.titre }} »</h2>
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input class="form-control mb-3" name="titre" placeholder="Titre du quiz" required>
+  {% for i in range(1, 6) %}
+  <div class="card mb-3"><div class="card-body">
+    <input class="form-control mb-2" name="enonce{{ i }}" placeholder="Question {{ i }} (laisser vide pour ignorer)">
+    <input class="form-control mb-1" name="a{{ i }}" placeholder="Option a">
+    <input class="form-control mb-1" name="b{{ i }}" placeholder="Option b">
+    <input class="form-control mb-1" name="c{{ i }}" placeholder="Option c">
+    <input class="form-control mb-2" name="d{{ i }}" placeholder="Option d">
+    <select class="form-select" name="bonne{{ i }}"><option value="a">Bonne réponse : a</option><option value="b">b</option><option value="c">c</option><option value="d">d</option></select>
+  </div></div>
+  {% endfor %}
+  <button class="btn btn-success">Créer le quiz</button>
+</form>
+{% endblock %}

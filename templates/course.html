@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>{{ course.titre }}</h2>
+<p>{{ course.description }}</p>
+<h4>Ressources</h4>
+<ul>
+  {% for r in course.resources %}<li><a href="{{ r.url }}" target="_blank" rel="noopener">{{ r.titre }}</a> <small class="text-muted">({{ r.type }})</small></li>
+  {% else %}<li>Aucune ressource.</li>{% endfor %}
+</ul>
+<h4>Quiz</h4>
+<ul>
+  {% for q in course.quizzes %}
+    <li>{{ q.titre }}
+      {% if current_user.role == 'student' %}<a class="btn btn-sm btn-primary" href="{{ url_for('quiz.passer_quiz', quiz_id=q.id) }}">Passer</a>{% endif %}
+    </li>
+  {% else %}<li>Aucun quiz.</li>{% endfor %}
+</ul>
+<a class="btn btn-outline-secondary" href="{{ url_for('forum.forum', course_id=course.id) }}">Forum du cours</a>
+{% if current_user.role == 'teacher' %}
+  <a class="btn btn-outline-success" href="{{ url_for('courses.add_resource', course_id=course.id) }}">+ Ressource</a>
+  <a class="btn btn-outline-success" href="{{ url_for('quiz.create_quiz', course_id=course.id) }}">+ Quiz</a>
+  <a class="btn btn-outline-primary" href="{{ url_for('courses.course_progress', course_id=course.id) }}">Suivi des étudiants</a>
+{% endif %}
+{% endblock %}

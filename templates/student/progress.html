@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Ma progression</h2>
+<table class="table">
+  <tr><th>Cours</th><th>Quiz passés</th><th>Moyenne /20</th></tr>
+  {% for r in rows %}<tr><td>{{ r.cours }}</td><td>{{ r.nb_quiz }}</td><td>{{ r.moyenne if r.moyenne is not none else '-' }}</td></tr>
+  {% else %}<tr><td colspan="3">Aucune inscription.</td></tr>{% endfor %}
+</table>
+{% endblock %}

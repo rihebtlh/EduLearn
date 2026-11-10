@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Mes cours</h2>
+<div class="row">
+  {% for ins in inscriptions %}
+  <div class="col-md-4 mb-3"><div class="card h-100"><div class="card-body">
+    <h5 class="card-title">{{ ins.course.titre }}</h5>
+    <p class="card-text">{{ ins.course.description }}</p>
+    <a class="btn btn-primary btn-sm" href="{{ url_for('courses.view_course', course_id=ins.course_id) }}">Ouvrir</a>
+    <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('forum.forum', course_id=ins.course_id) }}">Forum</a>
+  </div></div></div>
+  {% else %}
+  <p>Aucune inscription. Consultez le <a href="{{ url_for('courses.catalog') }}">catalogue</a>.</p>
+  {% endfor %}
+</div>
+{% endblock %}

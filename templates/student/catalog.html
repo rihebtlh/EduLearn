@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Catalogue des cours</h2>
+<table class="table">
+  <tr><th>Titre</th><th>Enseignant</th><th></th></tr>
+  {% for c in courses %}
+  <tr><td>{{ c.titre }}</td><td>{{ c.teacher.nom }}</td><td>
+    {% if c.id in deja %}<span class="badge bg-success">Inscrit</span>
+    {% else %}<form method="post" action="{{ url_for('courses.enroll', course_id=c.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-primary">S'inscrire</button></form>{% endif %}
+  </td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

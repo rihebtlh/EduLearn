@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Connexion</h2>
+<form method="post" class="col-md-5">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input class="form-control mb-2" type="email" name="email" placeholder="Email" required>
+  <input class="form-control mb-2" type="password" name="password" placeholder="Mot de passe" required>
+  <button class="btn btn-primary">Se connecter</button>
+  <a href="{{ url_for('auth.register') }}">Créer un compte</a>
+</form>
+{% endblock %}

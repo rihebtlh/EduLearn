@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Ajouter une ressource à « {{ course.titre }} »</h2>
+<form method="post" class="col-md-6">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input class="form-control mb-2" name="titre" placeholder="Titre" required>
+  <select class="form-select mb-2" name="type"><option>pdf</option><option>video</option><option>lien</option></select>
+  <input class="form-control mb-2" name="url" placeholder="URL" required>
+  <button class="btn btn-success">Ajouter</button>
+</form>
+{% endblock %}

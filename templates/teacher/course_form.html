@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Nouveau cours</h2>
+<form method="post" class="col-md-6">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input class="form-control mb-2" name="titre" placeholder="Titre" required>
+  <textarea class="form-control mb-2" name="description" rows="4" placeholder="Description"></textarea>
+  <button class="btn btn-success">Créer</button>
+</form>
+{% endblock %}

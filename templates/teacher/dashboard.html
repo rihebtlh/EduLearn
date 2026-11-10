@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <h2>Mes cours enseignés</h2>
+  <a class="btn btn-success" href="{{ url_for('courses.create_course') }}">+ Nouveau cours</a>
+</div>
+<table class="table table-striped">
+  <thead><tr><th>Titre</th><th>Étudiants</th><th>Actions</th></tr></thead>
+  <tbody>
+  {% for c in courses %}
+  <tr><td>{{ c.titre }}</td><td>{{ c.enrollments|length }}</td><td>
+    <a class="btn btn-sm btn-outline-primary" href="{{ url_for('courses.view_course', course_id=c.id) }}">Ouvrir</a>
+    <a class="btn btn-sm btn-outline-primary" href="{{ url_for('courses.course_progress', course_id=c.id) }}">Suivi</a>
+    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('forum.forum', course_id=c.id) }}">Forum</a>
+  </td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

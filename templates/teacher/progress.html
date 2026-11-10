@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Suivi : {{ course.titre }}</h2>
+<table class="table">
+  <tr><th>Étudiant</th><th>Quiz passés</th><th>Moyenne /20</th></tr>
+  {% for s in stats %}<tr><td>{{ s.etudiant }}</td><td>{{ s.nb_quiz }}</td><td>{{ s.moyenne if s.moyenne is not none else '-' }}</td></tr>
+  {% else %}<tr><td colspan="3">Aucun étudiant inscrit.</td></tr>{% endfor %}
+</table>
+{% endblock %}
