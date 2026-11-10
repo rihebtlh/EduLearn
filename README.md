@@ -1,7 +1,7 @@
 # Résumé du rapport TP PFEL — EduLearn
 
-**Module :** PFEL — M2 IAA, Octobre 2026
-**Étudiante :** Hadjira Riheb TALHI — USTO-MB
+**Module :** PFEL — M2 IAA
+**Étudiante :** TALHI Hadjira Riheb | DERKAOUI Narimene — USTO-MB
 
 **Objet :** conception et développement d'une plateforme d'eLearning (Flask + SQLAlchemy/SQLite + Bootstrap 5, tests avec pytest) qui gère les cours, les échanges enseignants-étudiants et le suivi des apprentissages.
 
