@@ -43,7 +43,7 @@ python create_admin.py
 python app.py
 ```
 
-Ouvrir ensuite <http://127.0.0.1:5000>. Les étudiants et les enseignants créent eux-mêmes leur compte depuis la page d'inscription.
+Ouvrir ensuite le lien. Les étudiants et les enseignants créent eux-mêmes leur compte depuis la page d'inscription.
 
 - **Compte administrateur :** la page d'inscription ne peut pas créer d'admin, c'est donc `create_admin.py` qui crée le premier (`admin@edulearn.dz` / `admin123`). Il n'est nécessaire que pour utiliser l'interface d'administration, et l'exécuter deux fois est sans danger.
 - **Fichiers hors ligne :** Bootstrap et les polices sont déjà inclus dans `static/`. Si ces dossiers sont vides, exécuter `download_assets.bat` une fois avec internet.
