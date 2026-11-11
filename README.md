@@ -44,6 +44,7 @@ python app.py
 ```
 
 Then open the link. Students and teachers create their own accounts from the registration page.
+
 - **Offline files:** Bootstrap and the fonts are already included in `static/`. If those folders are ever empty, run `download_assets.bat` once while online.
 - **Tests:** run `pytest` from the project root.
 
