@@ -1,6 +1,7 @@
 from flask import Blueprint, render_template, request, redirect, url_for, abort, flash
 from flask_login import current_user
 from auth import role_required
+from i18n import t
 from models import db, User, Course, Enrollment, Resource, Attempt, Quiz
 
 courses_bp = Blueprint('courses', __name__)
@@ -90,9 +91,9 @@ def enroll(course_id):
     if not is_enrolled(course_id):
         db.session.add(Enrollment(student_id=current_user.id, course_id=course_id))
         db.session.commit()
-        flash('Inscription réussie.')
+        flash(t('flash_enrolled'))
     else:
-        flash('Vous êtes déjà inscrit à ce cours.')
+        flash(t('flash_already'))
     return redirect(url_for('courses.dashboard_student'))
 
 

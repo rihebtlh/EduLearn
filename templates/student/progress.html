@@ -1,9 +1,36 @@
 {% extends 'base.html' %}
+{% block title %}{{ t('nav_progress') }} · EduLearn{% endblock %}
 {% block content %}
-<h2>Ma progression</h2>
-<table class="table">
-  <tr><th>Cours</th><th>Quiz passés</th><th>Moyenne /20</th></tr>
-  {% for r in rows %}<tr><td>{{ r.cours }}</td><td>{{ r.nb_quiz }}</td><td>{{ r.moyenne if r.moyenne is not none else '-' }}</td></tr>
-  {% else %}<tr><td colspan="3">Aucune inscription.</td></tr>{% endfor %}
-</table>
+<div class="page-head">
+  <div><h1>{{ t('nav_progress') }}</h1><p class="sub">{{ t('progress_sub') }}</p></div>
+</div>
+
+{% if rows %}
+<div class="panel panel-flush table-scroll">
+  <table class="data-table">
+    <thead><tr><th>{{ t('course') }}</th><th>{{ t('quizzes_taken') }}</th><th>{{ t('average') }}</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+    <tr>
+      <td class="fw-semibold">{{ r.cours }}</td>
+      <td>{{ r.nb_quiz }}</td>
+      <td>
+        {% if r.moyenne is not none %}
+        <div class="score">
+          <div class="score-track"><div class="score-fill {{ 'bad' if r.moyenne < 8 else ('low' if r.moyenne < 10 else '') }}" style="width:{{ (r.moyenne / 20 * 100)|round|int }}%"></div></div>
+          <b>{{ r.moyenne }}</b>
+        </div>
+        {% else %}<span class="muted">{{ t('no_quiz_taken') }}</span>{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty">
+  <p>{{ t('enroll_to_track') }}</p>
+  <a class="btn btn-primary" href="{{ url_for('courses.catalog') }}">{{ t('browse_catalog') }}</a>
+</div>
+{% endif %}
 {% endblock %}

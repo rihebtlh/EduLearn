@@ -1,11 +1,28 @@
 {% extends 'base.html' %}
+{% block title %}{{ t('add_resource_title') }} · EduLearn{% endblock %}
 {% block content %}
-<h2>Ajouter une ressource à « {{ course.titre }} »</h2>
-<form method="post" class="col-md-6">
+<div class="page-head"><div><h1>{{ t('add_resource_title') }}</h1><p class="sub">{{ course.titre }}</p></div></div>
+<form method="post" class="panel" style="max-width:640px">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  <input class="form-control mb-2" name="titre" placeholder="Titre" required>
-  <select class="form-select mb-2" name="type"><option>pdf</option><option>video</option><option>lien</option></select>
-  <input class="form-control mb-2" name="url" placeholder="URL" required>
-  <button class="btn btn-success">Ajouter</button>
+  <div class="mb-3">
+    <label class="form-label" for="titre">{{ t('title') }}</label>
+    <input class="form-control" id="titre" name="titre" required autofocus>
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="type">{{ t('type') }}</label>
+    <select class="form-select" id="type" name="type">
+      <option value="pdf">PDF</option>
+      <option value="video">{{ t('res_video') }}</option>
+      <option value="lien">{{ t('res_link') }}</option>
+    </select>
+  </div>
+  <div class="mb-4">
+    <label class="form-label" for="url">{{ t('url_label') }}</label>
+    <input class="form-control" id="url" name="url" placeholder="https://…" required dir="ltr">
+  </div>
+  <div class="d-flex gap-2">
+    <button class="btn btn-success">{{ t('add_resource_btn') }}</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('courses.view_course', course_id=course.id) }}">{{ t('cancel') }}</a>
+  </div>
 </form>
 {% endblock %}

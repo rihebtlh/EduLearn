@@ -1,15 +1,31 @@
 {% extends 'base.html' %}
+{% block title %}{{ t('forum') }} · {{ course.titre }}{% endblock %}
 {% block content %}
-<h2>Forum : {{ course.titre }}</h2>
-<form method="post" class="mb-4">
+<div class="page-head">
+  <div><h1>{{ t('forum') }}</h1><p class="sub">{{ course.titre }}</p></div>
+  <div class="page-actions"><a class="btn btn-outline-secondary" href="{{ url_for('courses.view_course', course_id=course.id) }}">{{ t('back_course') }}</a></div>
+</div>
+
+<form method="post" class="panel" style="margin-bottom:1.75rem">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  <textarea class="form-control mb-2" name="contenu" rows="3" placeholder="Votre message" required></textarea>
-  <button class="btn btn-primary">Publier</button>
+  <label class="form-label" for="contenu">{{ t('post_prompt') }}</label>
+  <textarea class="form-control mb-3" id="contenu" name="contenu" rows="3" required></textarea>
+  <button class="btn btn-primary">{{ t('publish') }}</button>
 </form>
+
 {% for p in posts %}
-<div class="card mb-2"><div class="card-body">
-  <strong>{{ p.author.nom }}</strong> <small class="text-muted">{{ p.author.role }} · {{ p.date_post.strftime('%d/%m/%Y %H:%M') }}</small>
-  <p class="mb-0">{{ p.contenu }}</p>
-</div></div>
-{% else %}<p>Aucun message.</p>{% endfor %}
+<div class="post">
+  <span class="avatar avatar-sm">{{ p.author.nom[:1]|upper }}</span>
+  <div>
+    <div class="who">
+      <strong>{{ p.author.nom }}</strong>
+      <span class="pill pill-{{ p.author.role }}">{{ t('role_' ~ p.author.role) }}</span>
+      <span class="when" dir="ltr">{{ p.date_post.strftime('%d/%m/%Y %H:%M') }}</span>
+    </div>
+    <p>{{ p.contenu }}</p>
+  </div>
+</div>
+{% else %}
+<div class="empty"><p class="mb-0">{{ t('no_posts') }}</p></div>
+{% endfor %}
 {% endblock %}

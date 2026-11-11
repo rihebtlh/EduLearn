@@ -3,6 +3,7 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash,
 from flask_login import login_user, logout_user, login_required, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
 from models import db, User
+from i18n import t
 
 auth_bp = Blueprint('auth', __name__)
 
@@ -35,12 +36,12 @@ def register():
             abort(400)
         email = request.form['email'].strip().lower()
         if User.query.filter_by(email=email).first():
-            flash('Cet email est déjà utilisé.')
+            flash(t('flash_email_used'))
             return render_template('register.html')
         db.session.add(User(nom=request.form['nom'].strip(), email=email, role=role,
                             password_hash=generate_password_hash(request.form['password'])))
         db.session.commit()
-        flash('Compte créé, vous pouvez vous connecter.')
+        flash(t('flash_account_created'))
         return redirect(url_for('auth.login'))
     return render_template('register.html')
 
@@ -52,7 +53,7 @@ def login():
         if user and check_password_hash(user.password_hash, request.form['password']):
             login_user(user)
             return redirect(url_for(f'courses.dashboard_{user.role}'))
-        flash('Identifiants incorrects.')
+        flash(t('flash_bad_creds'))
     return render_template('login.html')
 
 

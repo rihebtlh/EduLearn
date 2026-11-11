@@ -1,19 +1,32 @@
 {% extends 'base.html' %}
+{% block title %}{{ t('nav_taught') }} · EduLearn{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between mb-3">
-  <h2>Mes cours enseignés</h2>
-  <a class="btn btn-success" href="{{ url_for('courses.create_course') }}">+ Nouveau cours</a>
+<div class="page-head">
+  <div><h1>{{ t('nav_taught') }}</h1><p class="sub">{{ t('teacher_sub', n=courses|length) }}</p></div>
+  <div class="page-actions"><a class="btn btn-success" href="{{ url_for('courses.create_course') }}">{{ t('new_course_btn') }}</a></div>
 </div>
-<table class="table table-striped">
-  <thead><tr><th>Titre</th><th>Étudiants</th><th>Actions</th></tr></thead>
-  <tbody>
+
+{% if courses %}
+<div class="course-grid">
   {% for c in courses %}
-  <tr><td>{{ c.titre }}</td><td>{{ c.enrollments|length }}</td><td>
-    <a class="btn btn-sm btn-outline-primary" href="{{ url_for('courses.view_course', course_id=c.id) }}">Ouvrir</a>
-    <a class="btn btn-sm btn-outline-primary" href="{{ url_for('courses.course_progress', course_id=c.id) }}">Suivi</a>
-    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('forum.forum', course_id=c.id) }}">Forum</a>
-  </td></tr>
+  <div class="course-card tone-{{ loop.index0 % 4 }}">
+    <div class="body">
+      <h5>{{ c.titre }}</h5>
+      <p>{{ c.description or t('no_desc') }}</p>
+      <div class="meta">{{ t('n_students', n=c.enrollments|length) }} · {{ t('n_resources', n=c.resources|length) }} · {{ t('n_quizzes', n=c.quizzes|length) }}</div>
+    </div>
+    <div class="foot">
+      <a class="btn btn-primary btn-sm" href="{{ url_for('courses.view_course', course_id=c.id) }}">{{ t('open') }}</a>
+      <a class="btn btn-outline-primary btn-sm" href="{{ url_for('courses.course_progress', course_id=c.id) }}">{{ t('tracking') }}</a>
+      <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('forum.forum', course_id=c.id) }}">{{ t('forum') }}</a>
+    </div>
+  </div>
   {% endfor %}
-  </tbody>
-</table>
+</div>
+{% else %}
+<div class="empty">
+  <p>{{ t('no_teacher_courses') }}</p>
+  <a class="btn btn-success" href="{{ url_for('courses.create_course') }}">{{ t('create_first') }}</a>
+</div>
+{% endif %}
 {% endblock %}

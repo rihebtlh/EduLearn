@@ -1,9 +1,34 @@
 {% extends 'base.html' %}
+{% block title %}{{ t('tracking') }} · {{ course.titre }}{% endblock %}
 {% block content %}
-<h2>Suivi : {{ course.titre }}</h2>
-<table class="table">
-  <tr><th>Étudiant</th><th>Quiz passés</th><th>Moyenne /20</th></tr>
-  {% for s in stats %}<tr><td>{{ s.etudiant }}</td><td>{{ s.nb_quiz }}</td><td>{{ s.moyenne if s.moyenne is not none else '-' }}</td></tr>
-  {% else %}<tr><td colspan="3">Aucun étudiant inscrit.</td></tr>{% endfor %}
-</table>
+<div class="page-head">
+  <div><h1>{{ t('track_students') }}</h1><p class="sub">{{ course.titre }}</p></div>
+  <div class="page-actions"><a class="btn btn-outline-secondary" href="{{ url_for('courses.view_course', course_id=course.id) }}">{{ t('back_course') }}</a></div>
+</div>
+
+{% if stats %}
+<div class="panel panel-flush table-scroll">
+  <table class="data-table">
+    <thead><tr><th>{{ t('student') }}</th><th>{{ t('quizzes_taken') }}</th><th>{{ t('average') }}</th></tr></thead>
+    <tbody>
+    {% for s in stats %}
+    <tr>
+      <td><div class="cell-user"><span class="avatar avatar-sm">{{ s.etudiant[:1]|upper }}</span>{{ s.etudiant }}</div></td>
+      <td>{{ s.nb_quiz }}</td>
+      <td>
+        {% if s.moyenne is not none %}
+        <div class="score">
+          <div class="score-track"><div class="score-fill {{ 'bad' if s.moyenne < 8 else ('low' if s.moyenne < 10 else '') }}" style="width:{{ (s.moyenne / 20 * 100)|round|int }}%"></div></div>
+          <b>{{ s.moyenne }}</b>
+        </div>
+        {% else %}<span class="muted">{{ t('no_quiz_taken') }}</span>{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty"><p class="mb-0">{{ t('no_students') }}</p></div>
+{% endif %}
 {% endblock %}

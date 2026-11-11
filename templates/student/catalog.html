@@ -1,13 +1,34 @@
 {% extends 'base.html' %}
+{% block title %}{{ t('nav_catalog') }} · EduLearn{% endblock %}
 {% block content %}
-<h2>Catalogue des cours</h2>
-<table class="table">
-  <tr><th>Titre</th><th>Enseignant</th><th></th></tr>
+<div class="page-head">
+  <div><h1>{{ t('catalog_title') }}</h1><p class="sub">{{ t('catalog_sub') }}</p></div>
+</div>
+
+{% if courses %}
+<div class="course-grid">
   {% for c in courses %}
-  <tr><td>{{ c.titre }}</td><td>{{ c.teacher.nom }}</td><td>
-    {% if c.id in deja %}<span class="badge bg-success">Inscrit</span>
-    {% else %}<form method="post" action="{{ url_for('courses.enroll', course_id=c.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-primary">S'inscrire</button></form>{% endif %}
-  </td></tr>
+  <div class="course-card tone-{{ loop.index0 % 4 }}">
+    <div class="body">
+      <h5>{{ c.titre }}</h5>
+      <p>{{ c.description or t('no_desc') }}</p>
+      <div class="meta">{{ c.teacher.nom }} · {{ t('n_students', n=c.enrollments|length) }}</div>
+    </div>
+    <div class="foot">
+      {% if c.id in deja %}
+        <span class="pill pill-ok align-self-center">{{ t('enrolled') }}</span>
+        <a class="btn btn-outline-secondary btn-sm ms-auto" href="{{ url_for('courses.view_course', course_id=c.id) }}">{{ t('open') }}</a>
+      {% else %}
+        <form method="post" action="{{ url_for('courses.enroll', course_id=c.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-sm btn-primary">{{ t('enroll') }}</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
   {% endfor %}
-</table>
+</div>
+{% else %}
+<div class="empty"><p class="mb-0">{{ t('no_catalog') }}</p></div>
+{% endif %}
 {% endblock %}

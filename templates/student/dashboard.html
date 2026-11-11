@@ -1,16 +1,31 @@
 {% extends 'base.html' %}
+{% block title %}{{ t('nav_my_courses') }} · EduLearn{% endblock %}
 {% block content %}
-<h2>Mes cours</h2>
-<div class="row">
+<div class="page-head">
+  <div><h1>{{ t('nav_my_courses') }}</h1><p class="sub">{{ t('hello', name=current_user.nom.split(' ')[0]) }}</p></div>
+  <div class="page-actions"><a class="btn btn-outline-primary" href="{{ url_for('courses.catalog') }}">{{ t('browse_catalog') }}</a></div>
+</div>
+
+{% if inscriptions %}
+<div class="course-grid">
   {% for ins in inscriptions %}
-  <div class="col-md-4 mb-3"><div class="card h-100"><div class="card-body">
-    <h5 class="card-title">{{ ins.course.titre }}</h5>
-    <p class="card-text">{{ ins.course.description }}</p>
-    <a class="btn btn-primary btn-sm" href="{{ url_for('courses.view_course', course_id=ins.course_id) }}">Ouvrir</a>
-    <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('forum.forum', course_id=ins.course_id) }}">Forum</a>
-  </div></div></div>
-  {% else %}
-  <p>Aucune inscription. Consultez le <a href="{{ url_for('courses.catalog') }}">catalogue</a>.</p>
+  <div class="course-card tone-{{ loop.index0 % 4 }}">
+    <div class="body">
+      <h5>{{ ins.course.titre }}</h5>
+      <p>{{ ins.course.description or t('no_desc') }}</p>
+      <div class="meta">{{ ins.course.teacher.nom }} · {{ t('n_quizzes', n=ins.course.quizzes|length) }}</div>
+    </div>
+    <div class="foot">
+      <a class="btn btn-primary btn-sm" href="{{ url_for('courses.view_course', course_id=ins.course_id) }}">{{ t('open') }}</a>
+      <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('forum.forum', course_id=ins.course_id) }}">{{ t('forum') }}</a>
+    </div>
+  </div>
   {% endfor %}
 </div>
+{% else %}
+<div class="empty">
+  <p>{{ t('no_enrollment') }}</p>
+  <a class="btn btn-primary" href="{{ url_for('courses.catalog') }}">{{ t('browse_catalog') }}</a>
+</div>
+{% endif %}
 {% endblock %}

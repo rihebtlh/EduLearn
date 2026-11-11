@@ -1,10 +1,20 @@
 {% extends 'base.html' %}
+{% block title %}{{ t('nav_new_course') }} · EduLearn{% endblock %}
 {% block content %}
-<h2>Nouveau cours</h2>
-<form method="post" class="col-md-6">
+<div class="page-head"><div><h1>{{ t('nav_new_course') }}</h1><p class="sub">{{ t('course_form_sub') }}</p></div></div>
+<form method="post" class="panel" style="max-width:640px">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  <input class="form-control mb-2" name="titre" placeholder="Titre" required>
-  <textarea class="form-control mb-2" name="description" rows="4" placeholder="Description"></textarea>
-  <button class="btn btn-success">Créer</button>
+  <div class="mb-3">
+    <label class="form-label" for="titre">{{ t('course_title') }}</label>
+    <input class="form-control" id="titre" name="titre" required autofocus>
+  </div>
+  <div class="mb-4">
+    <label class="form-label" for="description">{{ t('description') }}</label>
+    <textarea class="form-control" id="description" name="description" rows="5"></textarea>
+  </div>
+  <div class="d-flex gap-2">
+    <button class="btn btn-success">{{ t('create_course') }}</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('courses.dashboard_teacher') }}">{{ t('cancel') }}</a>
+  </div>
 </form>
 {% endblock %}

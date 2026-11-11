@@ -1,20 +1,64 @@
 {% extends 'base.html' %}
+{% block title %}{{ t('nav_admin') }} · EduLearn{% endblock %}
 {% block content %}
-<h2>Utilisateurs</h2>
-<table class="table">
-  <tr><th>Nom</th><th>Email</th><th>Rôle</th><th></th></tr>
-  {% for u in users %}
-  <tr><td>{{ u.nom }}</td><td>{{ u.email }}</td><td>{{ u.role }}</td><td>
-    {% if u.role != 'admin' %}<form method="post" action="{{ url_for('admin.delete_user', user_id=u.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-danger">Supprimer</button></form>{% endif %}
-  </td></tr>
-  {% endfor %}
-</table>
-<h2>Cours ({{ courses|length }})</h2>
-<table class="table">
-  {% for c in courses %}
-  <tr><td>{{ c.titre }}</td><td>{{ c.teacher.nom }}</td><td>
-    <form method="post" action="{{ url_for('admin.delete_course', course_id=c.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-danger">Supprimer</button></form>
-  </td></tr>
-  {% endfor %}
-</table>
+<div class="page-head">
+  <div><h1>{{ t('nav_admin') }}</h1><p class="sub">{{ t('admin_sub') }}</p></div>
+</div>
+
+<div class="stats">
+  <div class="stat"><b>{{ users|length }}</b><span>{{ t('users') }}</span></div>
+  <div class="stat"><b>{{ users|selectattr('role','equalto','student')|list|length }}</b><span>{{ t('students') }}</span></div>
+  <div class="stat"><b>{{ users|selectattr('role','equalto','teacher')|list|length }}</b><span>{{ t('teachers') }}</span></div>
+  <div class="stat"><b>{{ courses|length }}</b><span>{{ t('courses') }}</span></div>
+</div>
+
+<div class="panel-title"><h2 style="font-size:1.35rem;margin:0">{{ t('users') }}</h2></div>
+<div class="panel panel-flush table-scroll">
+  <table class="data-table">
+    <thead><tr><th>{{ t('name') }}</th><th>{{ t('email') }}</th><th>{{ t('role') }}</th><th class="num">{{ t('action') }}</th></tr></thead>
+    <tbody>
+    {% for u in users %}
+    <tr>
+      <td><div class="cell-user"><span class="avatar avatar-sm">{{ u.nom[:1]|upper }}</span>{{ u.nom }}</div></td>
+      <td class="muted" dir="ltr" style="text-align:start">{{ u.email }}</td>
+      <td><span class="pill pill-{{ u.role }}">{{ t('role_' ~ u.role) }}</span></td>
+      <td class="num">
+        {% if u.role != 'admin' %}
+        <form method="post" action="{{ url_for('admin.delete_user', user_id=u.id) }}" onsubmit='return confirm({{ t("confirm_delete_user")|tojson }})'>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-sm btn-danger">{{ t('delete') }}</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="panel-title section-gap"><h2 style="font-size:1.35rem;margin:0">{{ t('courses') }} ({{ courses|length }})</h2></div>
+{% if courses %}
+<div class="panel panel-flush table-scroll">
+  <table class="data-table">
+    <thead><tr><th>{{ t('title') }}</th><th>{{ t('role_teacher') }}</th><th>{{ t('students') }}</th><th class="num">{{ t('action') }}</th></tr></thead>
+    <tbody>
+    {% for c in courses %}
+    <tr>
+      <td class="fw-semibold">{{ c.titre }}</td>
+      <td>{{ c.teacher.nom }}</td>
+      <td>{{ c.enrollments|length }}</td>
+      <td class="num">
+        <form method="post" action="{{ url_for('admin.delete_course', course_id=c.id) }}" onsubmit='return confirm({{ t("confirm_delete_course")|tojson }})'>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-sm btn-danger">{{ t('delete') }}</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty"><p class="mb-0">{{ t('no_courses_admin') }}</p></div>
+{% endif %}
 {% endblock %}

@@ -1,6 +1,20 @@
 {% extends 'base.html' %}
+{% block title %}{{ t('result') }} · {{ quiz.titre }}{% endblock %}
 {% block content %}
-<h2>Résultat : {{ quiz.titre }}</h2>
-<p class="display-5">{{ score }} / 20</p>
-<a class="btn btn-primary" href="{{ url_for('courses.view_course', course_id=quiz.course_id) }}">Retour au cours</a>
+<div class="result panel">
+  <p class="muted mb-0">{{ quiz.titre }}</p>
+  <div class="big">{{ score }}<small> / 20</small></div>
+  <div class="score">
+    <div class="score-track"><div class="score-fill {{ 'bad' if score < 8 else ('low' if score < 10 else '') }}" style="width:{{ (score / 20 * 100)|round|int }}%"></div></div>
+  </div>
+  <p class="mb-4">
+    {% if score >= 14 %}{{ t('msg_excellent') }}
+    {% elif score >= 10 %}{{ t('msg_pass') }}
+    {% else %}{{ t('msg_fail') }}{% endif %}
+  </p>
+  <div class="d-flex gap-2 justify-content-center flex-wrap">
+    <a class="btn btn-primary" href="{{ url_for('courses.view_course', course_id=quiz.course_id) }}">{{ t('back_course') }}</a>
+    <a class="btn btn-outline-secondary" href="{{ url_for('quiz.passer_quiz', quiz_id=quiz.id) }}">{{ t('retake') }}</a>
+  </div>
+</div>
 {% endblock %}

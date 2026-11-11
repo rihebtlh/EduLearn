@@ -1,19 +1,32 @@
 {% extends 'base.html' %}
+{% block title %}{{ t('new_quiz') }} · EduLearn{% endblock %}
 {% block content %}
-<h2>Nouveau quiz pour « {{ course.titre }} »</h2>
-<form method="post">
+<div class="page-head"><div><h1>{{ t('new_quiz') }}</h1><p class="sub">{{ t('quiz_form_sub', c=course.titre) }}</p></div></div>
+<form method="post" style="max-width:760px">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  <input class="form-control mb-3" name="titre" placeholder="Titre du quiz" required>
+  <div class="panel mb-4">
+    <label class="form-label" for="titre">{{ t('quiz_title') }}</label>
+    <input class="form-control" id="titre" name="titre" required autofocus>
+  </div>
   {% for i in range(1, 6) %}
-  <div class="card mb-3"><div class="card-body">
-    <input class="form-control mb-2" name="enonce{{ i }}" placeholder="Question {{ i }} (laisser vide pour ignorer)">
-    <input class="form-control mb-1" name="a{{ i }}" placeholder="Option a">
-    <input class="form-control mb-1" name="b{{ i }}" placeholder="Option b">
-    <input class="form-control mb-1" name="c{{ i }}" placeholder="Option c">
-    <input class="form-control mb-2" name="d{{ i }}" placeholder="Option d">
-    <select class="form-select" name="bonne{{ i }}"><option value="a">Bonne réponse : a</option><option value="b">b</option><option value="c">c</option><option value="d">d</option></select>
-  </div></div>
+  <div class="q-card">
+    <div class="q-title mb-3"><span class="q-num">{{ i }}</span>{{ t('question') }} {{ i }}</div>
+    <input class="form-control mb-3" name="enonce{{ i }}" placeholder="{{ t('question_text') }}">
+    {% for l in ['a','b','c','d'] %}
+    <div class="input-group mb-2">
+      <span class="input-group-text">{{ l|upper }}</span>
+      <input class="form-control" name="{{ l }}{{ i }}" placeholder="{{ t('option') }} {{ l|upper }}">
+    </div>
+    {% endfor %}
+    <label class="form-label mt-2" for="bonne{{ i }}">{{ t('correct_answer') }}</label>
+    <select class="form-select" id="bonne{{ i }}" name="bonne{{ i }}">
+      <option value="a">A</option><option value="b">B</option><option value="c">C</option><option value="d">D</option>
+    </select>
+  </div>
   {% endfor %}
-  <button class="btn btn-success">Créer le quiz</button>
+  <div class="d-flex gap-2">
+    <button class="btn btn-success btn-lg">{{ t('create_quiz') }}</button>
+    <a class="btn btn-outline-secondary btn-lg" href="{{ url_for('courses.view_course', course_id=course.id) }}">{{ t('cancel') }}</a>
+  </div>
 </form>
 {% endblock %}

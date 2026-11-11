@@ -7,6 +7,7 @@ from courses import courses_bp
 from quiz import quiz_bp
 from forum import forum_bp
 from admin import admin_bp
+from i18n import i18n_bp, t, current_lang, LANGS
 
 
 def create_app(config=None):
@@ -25,7 +26,12 @@ def create_app(config=None):
     def load_user(user_id):
         return db.session.get(User, int(user_id))
 
-    for bp in (auth_bp, courses_bp, quiz_bp, forum_bp, admin_bp):
+    @app.context_processor
+    def inject_i18n():
+        lang = current_lang()
+        return dict(t=t, lang=lang, LANGS=LANGS, text_dir='rtl' if lang == 'ar' else 'ltr')
+
+    for bp in (auth_bp, courses_bp, quiz_bp, forum_bp, admin_bp, i18n_bp):
         app.register_blueprint(bp)
 
     with app.app_context():
