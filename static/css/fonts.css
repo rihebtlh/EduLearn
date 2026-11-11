@@ -1,0 +1,10 @@
+/* Local fonts (downloaded by download_assets.bat). If a file is missing, the browser falls back to a system font. */
+@font-face{font-family:'Public Sans';font-weight:400;font-style:normal;font-display:swap;src:url('../fonts/public-sans-latin-400-normal.woff2') format('woff2')}
+@font-face{font-family:'Public Sans';font-weight:500;font-style:normal;font-display:swap;src:url('../fonts/public-sans-latin-500-normal.woff2') format('woff2')}
+@font-face{font-family:'Public Sans';font-weight:600;font-style:normal;font-display:swap;src:url('../fonts/public-sans-latin-600-normal.woff2') format('woff2')}
+@font-face{font-family:'Public Sans';font-weight:700;font-style:normal;font-display:swap;src:url('../fonts/public-sans-latin-700-normal.woff2') format('woff2')}
+@font-face{font-family:'Fraunces';font-weight:500;font-style:normal;font-display:swap;src:url('../fonts/fraunces-latin-500-normal.woff2') format('woff2')}
+@font-face{font-family:'Fraunces';font-weight:600;font-style:normal;font-display:swap;src:url('../fonts/fraunces-latin-600-normal.woff2') format('woff2')}
+@font-face{font-family:'Cairo';font-weight:400;font-style:normal;font-display:swap;src:url('../fonts/cairo-arabic-400-normal.woff2') format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:'Cairo';font-weight:600;font-style:normal;font-display:swap;src:url('../fonts/cairo-arabic-600-normal.woff2') format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:'Cairo';font-weight:700;font-style:normal;font-display:swap;src:url('../fonts/cairo-arabic-700-normal.woff2') format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
