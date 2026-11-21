@@ -125,6 +125,22 @@ TR = {
     'option': ('Option', 'Option', 'الخيار'),
     'correct_answer': ('Bonne réponse', 'Correct answer', 'الإجابة الصحيحة'),
     'create_quiz': ('Créer le quiz', 'Create quiz', 'إنشاء الاختبار'),
+    # --- tableaux de bord (stats, cartes latérales) ---
+    'stat_enrolled': ('Cours suivis', 'Courses enrolled', 'الدورات المسجّلة'),
+    'stat_overall_avg': ('Moyenne générale', 'Overall average', 'المعدل العام'),
+    'stat_students_total': ('Étudiants inscrits', 'Enrolled students', 'الطلاب المسجّلون'),
+    'stat_quizzes_created': ('Quiz créés', 'Quizzes created', 'الاختبارات المنشأة'),
+    'stat_students_avg': ('Moyenne des étudiants', "Students' average", 'معدل الطلاب'),
+    'quizzes_done': ('{done}/{total} quiz terminés', '{done}/{total} quizzes done', '{done}/{total} اختبارات منجزة'),
+    'no_quiz_yet': ('Pas encore de quiz', 'No quiz yet', 'لا توجد اختبارات بعد'),
+    'latest_results': ('Derniers résultats', 'Latest results', 'آخر النتائج'),
+    'latest_student_results': ('Derniers résultats des étudiants', 'Latest student results', 'آخر نتائج الطلاب'),
+    'recent_posts': ('Derniers messages du forum', 'Latest forum messages', 'آخر رسائل المنتدى'),
+    'top_courses': ('Cours les plus suivis', 'Most popular courses', 'الدورات الأكثر متابعة'),
+    'newest_users': ('Derniers inscrits', 'Newest users', 'أحدث المستخدمين'),
+    'newest_courses': ('Derniers cours', 'Newest courses', 'أحدث الدورات'),
+    'nothing_yet': ('Rien à afficher pour le moment.', 'Nothing to show yet.', 'لا شيء لعرضه حاليًا.'),
+    'by_teacher': ('par {name}', 'by {name}', 'من {name}'),
 }
 
 

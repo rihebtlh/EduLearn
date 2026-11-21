@@ -2,7 +2,7 @@ from flask import Blueprint, render_template, request, redirect, url_for, abort,
 from flask_login import current_user
 from auth import role_required
 from i18n import t
-from models import db, User, Course, Enrollment, Resource, Attempt, Quiz
+from models import db, User, Course, Enrollment, Resource, Attempt, Quiz, Post
 
 courses_bp = Blueprint('courses', __name__)
 
@@ -24,19 +24,56 @@ def is_enrolled(course_id):
 @role_required('student')
 def dashboard_student():
     inscrits = Enrollment.query.filter_by(student_id=current_user.id).all()
-    return render_template('student/dashboard.html', inscriptions=inscrits)
+    course_ids = [e.course_id for e in inscrits]
+    attempts = (Attempt.query.join(Quiz, Attempt.quiz_id == Quiz.id)
+                .filter(Attempt.student_id == current_user.id)
+                .order_by(Attempt.date_passage.desc()).all())
+    scores = [a.score for a in attempts]
+    stats = {'courses': len(inscrits), 'quizzes': len(attempts),
+             'average': round(sum(scores) / len(scores), 2) if scores else None}
+    # nombre de quiz différents déjà passés, par cours (barre de progression des cartes)
+    done_sets = {}
+    for a in attempts:
+        done_sets.setdefault(a.quiz.course_id, set()).add(a.quiz_id)
+    done_map = {cid: len(ids) for cid, ids in done_sets.items()}
+    posts = []
+    if course_ids:
+        posts = (Post.query.filter(Post.course_id.in_(course_ids))
+                 .order_by(Post.date_post.desc()).limit(4).all())
+    return render_template('student/dashboard.html', inscriptions=inscrits, stats=stats,
+                           done_map=done_map, recent_attempts=attempts[:4], posts=posts)
 
 
 @courses_bp.route('/teacher')
 @role_required('teacher')
 def dashboard_teacher():
-    return render_template('teacher/dashboard.html', courses=current_user.courses_enseignes)
+    courses = current_user.courses_enseignes
+    course_ids = [c.id for c in courses]
+    attempts, posts = [], []
+    if course_ids:
+        attempts = (Attempt.query.join(Quiz, Attempt.quiz_id == Quiz.id)
+                    .filter(Quiz.course_id.in_(course_ids))
+                    .order_by(Attempt.date_passage.desc()).all())
+        posts = (Post.query.filter(Post.course_id.in_(course_ids))
+                 .order_by(Post.date_post.desc()).limit(4).all())
+    scores = [a.score for a in attempts]
+    stats = {'courses': len(courses),
+             'students': sum(len(c.enrollments) for c in courses),
+             'quizzes': sum(len(c.quizzes) for c in courses),
+             'average': round(sum(scores) / len(scores), 2) if scores else None}
+    top = sorted(courses, key=lambda c: len(c.enrollments), reverse=True)[:3]
+    latest = [{'student': db.session.get(User, a.student_id).nom, 'quiz': a.quiz.titre,
+               'score': a.score, 'date': a.date_passage} for a in attempts[:5]]
+    return render_template('teacher/dashboard.html', courses=courses, stats=stats,
+                           top=top, latest=latest, posts=posts)
 
 
 @courses_bp.route('/admin')
 @role_required('admin')
 def dashboard_admin():
-    return render_template('admin/dashboard.html', users=User.query.all(), courses=Course.query.all())
+    return render_template('admin/dashboard.html', users=User.query.all(), courses=Course.query.all(),
+                           new_users=User.query.order_by(User.id.desc()).limit(5).all(),
+                           new_courses=Course.query.order_by(Course.date_creation.desc()).limit(5).all())
 
 
 # ---------- Enseignant ----------
