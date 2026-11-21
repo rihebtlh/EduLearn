@@ -43,9 +43,8 @@ python create_admin.py
 python app.py
 ```
 
-Then open <http://127.0.0.1:5000>. Students and teachers create their own accounts from the registration page.
+Then open the link. Students and teachers create their own accounts from the registration page.
 
-- **Administrator account:** the registration page cannot create admins, so `create_admin.py` creates the first one (`admin@edulearn.dz` / `admin123`). It is only needed to use the administration interface, and running it twice is harmless.
 - **Offline files:** Bootstrap and the fonts are already included in `static/`. If those folders are ever empty, run `download_assets.bat` once while online.
 - **Tests:** run `pytest` from the project root.
 
