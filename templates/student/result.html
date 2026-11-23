@@ -5,7 +5,7 @@
   <p class="muted mb-0">{{ quiz.titre }}</p>
   <div class="big">{{ score }}<small> / 20</small></div>
   <div class="score">
-    <div class="score-track"><div class="score-fill {{ 'bad' if score < 8 else ('low' if score < 10 else '') }}" style="width:{{ (score / 20 * 100)|round|int }}%"></div></div>
+    <div class="score-track"><div class="score-fill {{ 'bad' if score < 8 else ('low' if score < 10 else '') }}" data-pct="{{ (score / 20 * 100)|round|int }}"></div></div>
   </div>
   <p class="mb-4">
     {% if score >= 14 %}{{ t('msg_excellent') }}

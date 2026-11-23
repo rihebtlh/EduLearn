@@ -25,7 +25,7 @@ def role_required(*roles):
 def index():
     if current_user.is_authenticated:
         return redirect(url_for(f'courses.dashboard_{current_user.role}'))
-    return redirect(url_for('auth.login'))
+    return render_template('landing.html')
 
 
 @auth_bp.route('/register', methods=['GET', 'POST'])

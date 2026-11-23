@@ -36,12 +36,18 @@ def dashboard_student():
     for a in attempts:
         done_sets.setdefault(a.quiz.course_id, set()).add(a.quiz_id)
     done_map = {cid: len(ids) for cid, ids in done_sets.items()}
-    posts = []
+    # quiz des cours suivis que l'étudiant n'a pas encore passés
+    done_ids = {a.quiz_id for a in attempts}
+    todo = [{'quiz': q, 'course': e.course}
+            for e in inscrits for q in e.course.quizzes if q.id not in done_ids]
+    # cours proposés : ceux auxquels l'étudiant n'est pas encore inscrit
+    query = Course.query
     if course_ids:
-        posts = (Post.query.filter(Post.course_id.in_(course_ids))
-                 .order_by(Post.date_post.desc()).limit(4).all())
+        query = query.filter(~Course.id.in_(course_ids))
+    suggested = query.order_by(Course.date_creation.desc()).limit(3).all()
     return render_template('student/dashboard.html', inscriptions=inscrits, stats=stats,
-                           done_map=done_map, recent_attempts=attempts[:4], posts=posts)
+                           done_map=done_map, recent_attempts=attempts[:4],
+                           todo=todo[:5], todo_count=len(todo), suggested=suggested)
 
 
 @courses_bp.route('/teacher')

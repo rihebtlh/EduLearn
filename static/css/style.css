@@ -238,3 +238,73 @@ html[lang="ar"] .sidebar .brand{font-family:'Cairo','Segoe UI',sans-serif}
   .content{padding:1.5rem 1rem 2.5rem}
 }
 @media (prefers-reduced-motion:reduce){.sidebar{transition:none}}
+
+/* ================= Pages publiques : accueil + connexion/inscription en deux volets ================= */
+.content.full{max-width:none;padding:0;margin:0}
+.nav-actions{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.nav-link-btn{color:#fff;text-decoration:none;font-weight:600;font-size:.9rem;padding:.3rem .8rem;border:1px solid rgba(255,255,255,.35);border-radius:.5rem}
+.nav-link-btn:hover{background:rgba(255,255,255,.14);color:#fff}
+.btn-white{--bs-btn-bg:#fff;--bs-btn-border-color:#fff;--bs-btn-color:#0d2a57;--bs-btn-hover-bg:#e8f0fb;--bs-btn-hover-border-color:#e8f0fb;--bs-btn-hover-color:#0d2a57;--bs-btn-active-bg:#dbe6f5;--bs-btn-active-color:#0d2a57}
+.btn-light-outline{--bs-btn-bg:transparent;--bs-btn-border-color:rgba(255,255,255,.6);--bs-btn-color:#fff;--bs-btn-hover-bg:rgba(255,255,255,.14);--bs-btn-hover-border-color:#fff;--bs-btn-hover-color:#fff;--bs-btn-active-bg:rgba(255,255,255,.2);--bs-btn-active-color:#fff}
+
+.hero{background:linear-gradient(135deg,var(--nav) 0%,#1a4fa8 100%);color:#fff;padding:4.5rem 1.5rem 5rem}
+.hero-inner{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1.1fr .9fr;gap:3rem;align-items:center}
+.hero h1{color:#fff;font-size:3.1rem;line-height:1.1;margin-bottom:1.1rem}
+.hero .lead{color:rgba(255,255,255,.85);font-size:1.15rem;max-width:34rem;margin:0}
+.hero-actions{display:flex;gap:.75rem;flex-wrap:wrap;margin-top:1.8rem}
+.preview{background:var(--card);color:var(--text);border-radius:1.1rem;box-shadow:0 20px 50px rgba(0,0,0,.3);overflow:hidden;width:100%;max-width:400px;margin-inline:auto}
+.preview .course-cover{height:96px}
+.preview .pv-body{padding:1.2rem 1.3rem 1.4rem}
+.preview .pv-title{font-family:'Fraunces',Georgia,serif;font-size:1.25rem;font-weight:600;color:var(--heading)}
+.preview .pv-row{display:flex;align-items:center;justify-content:space-between;gap:.8rem;padding:.55rem 0;border-top:1px solid var(--line);margin-top:.6rem;font-size:.9rem}
+
+.features{max-width:1180px;margin:0 auto;padding:4rem 1.5rem 1rem;display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem}
+.feature{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:1.5rem}
+.feature .ico{width:46px;height:46px;border-radius:.8rem;background:var(--head-bg);color:var(--brand);display:flex;align-items:center;justify-content:center;margin-bottom:1rem}
+.feature .ico svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.feature h3{font-size:1.2rem}
+.feature p{color:var(--muted);margin:0}
+.cta{max-width:1180px;margin:3rem auto 4rem;padding:0 1.5rem}
+.cta-box{background:linear-gradient(135deg,var(--nav),#1a4fa8);color:#fff;border-radius:1.25rem;padding:2.5rem;display:flex;align-items:center;justify-content:space-between;gap:1.5rem;flex-wrap:wrap}
+.cta-box h2{color:#fff;margin:0 0 .3rem}
+.cta-box p{margin:0;color:rgba(255,255,255,.82)}
+
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);min-height:calc(100vh - 64px)}
+.split-art{background:linear-gradient(160deg,var(--nav) 0%,#1a4fa8 100%);color:#fff;padding:3rem 3.5rem;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden}
+.split-art::before,.split-art::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.07)}
+.split-art::before{width:340px;height:340px;inset-inline-end:-120px;top:-100px}
+.split-art::after{width:260px;height:260px;inset-inline-start:-90px;bottom:-90px}
+.art-inner{position:relative;z-index:1;max-width:30rem}
+.split-art h1{color:#fff;font-size:2.4rem;line-height:1.15;margin-bottom:1rem}
+.split-art p{color:rgba(255,255,255,.82);margin:0}
+.art-list{list-style:none;padding:0;margin:2rem 0 0;display:flex;flex-direction:column;gap:.85rem}
+.art-list li{display:flex;align-items:center;gap:.75rem;font-weight:500}
+.art-list .tick{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.18);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.art-list .tick svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.split-form{display:flex;align-items:center;justify-content:center;padding:2.5rem 1.5rem}
+.split-form .auth-wrap{width:100%;margin:0}
+
+@media (max-width:991px){
+  .hero{padding:3rem 1.25rem 3.5rem}
+  .hero-inner{grid-template-columns:1fr;gap:2.5rem}
+  .hero h1{font-size:2.3rem}
+  .features{grid-template-columns:1fr;padding-top:2.5rem}
+}
+@media (max-width:860px){
+  .split{grid-template-columns:1fr;min-height:0}
+  .split-art{padding:1.75rem 1.5rem}
+  .split-art h1{font-size:1.6rem}
+  .split-art p,.art-list{display:none}
+}
+
+/* ================= Tableau de bord étudiant : bannière, à faire ================= */
+.content.wide{max-width:none;margin-inline:0}
+.welcome{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--nav) 0%,#1a4fa8 100%);color:#fff;border-radius:1.25rem;padding:2rem 2.25rem;display:flex;align-items:center;justify-content:space-between;gap:1.5rem;flex-wrap:wrap;margin-bottom:1.5rem}
+.welcome::after{content:"";position:absolute;width:300px;height:300px;border-radius:50%;background:rgba(255,255,255,.07);inset-inline-end:-80px;top:-120px}
+.welcome>*{position:relative;z-index:1}
+.welcome h1{color:#fff;margin:0 0 .35rem;font-size:1.9rem}
+.welcome p{margin:0;color:rgba(255,255,255,.85);max-width:38rem}
+.todo-item .btn{flex:none}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:2rem 0 1rem}
+.section-head h2{font-size:1.35rem;margin:0}
+.section-head:first-child{margin-top:0}

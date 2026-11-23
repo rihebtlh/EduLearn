@@ -5,6 +5,7 @@ Usage :  python seed_demo.py
 Tous les comptes de démo ont le mot de passe : demo1234
 Le script ne fait rien si les données de démo existent déjà.
 """
+# pylint: disable=line-too-long
 import random
 from datetime import datetime, timedelta
 from werkzeug.security import generate_password_hash

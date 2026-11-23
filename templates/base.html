@@ -89,13 +89,19 @@
     <nav class="navbar navbar-dark">
       <div class="container">
         <a class="navbar-brand" href="/">EduLearn</a>
-        <div class="ms-auto">{{ tools() }}</div>
+        <div class="ms-auto nav-actions">
+          {% if request.endpoint not in ('auth.login', 'auth.register') %}
+          <a class="nav-link-btn" href="{{ url_for('auth.login') }}">{{ t('login_btn') }}</a>
+          <a class="btn btn-primary btn-sm" href="{{ url_for('auth.register') }}">{{ t('create_account') }}</a>
+          {% endif %}
+          {{ tools() }}
+        </div>
       </div>
     </nav>
     {% endif %}
 
-    <main class="content">
-      {% for m in get_flashed_messages() %}<div class="flash" role="status">{{ m }}</div>{% endfor %}
+    <main class="content {% block main_class %}{% endblock %}">
+      {% block flashes %}{% for m in get_flashed_messages() %}<div class="flash" role="status">{{ m }}</div>{% endfor %}{% endblock %}
       {% block content %}{% endblock %}
     </main>
   </div>
