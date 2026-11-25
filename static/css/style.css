@@ -308,3 +308,11 @@ html[lang="ar"] .sidebar .brand{font-family:'Cairo','Segoe UI',sans-serif}
 .section-head{display:flex;justify-content:space-between;align-items:center;margin:2rem 0 1rem}
 .section-head h2{font-size:1.35rem;margin:0}
 .section-head:first-child{margin-top:0}
+
+/* ================= Fichiers et exercices ================= */
+.grade-form{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;min-width:320px}
+.grade-form input[name="note"]{width:84px;flex:none}
+.grade-form input[name="feedback"]{flex:1;min-width:140px}
+.feedback-box{background:var(--head-bg);border-radius:.8rem;padding:.8rem 1rem;margin:.8rem 0}
+.feedback-box strong{color:var(--heading);display:block;margin-bottom:.2rem}
+input[type="file"].form-control{padding:.55rem .75rem}

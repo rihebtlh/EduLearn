@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('new_exercise') }} · EduLearn{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ t('new_exercise') }}</h1><p class="sub">{{ course.titre }} · {{ t('exercise_form_sub') }}</p></div></div>
+<form method="post" enctype="multipart/form-data" class="panel" style="max-width:700px">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="mb-3">
+    <label class="form-label" for="titre">{{ t('title') }}</label>
+    <input class="form-control" id="titre" name="titre" required autofocus>
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="consigne">{{ t('instructions') }}</label>
+    <textarea class="form-control" id="consigne" name="consigne" rows="5"></textarea>
+  </div>
+  <div class="row g-3 mb-4">
+    <div class="col-md-6">
+      <label class="form-label" for="date_limite">{{ t('deadline_optional') }}</label>
+      <input class="form-control" type="datetime-local" id="date_limite" name="date_limite" dir="ltr">
+    </div>
+    <div class="col-md-6">
+      <label class="form-label" for="fichier">{{ t('subject_file') }}</label>
+      <input class="form-control" type="file" id="fichier" name="fichier">
+      <div class="form-text">{{ t('file_hint', mb=(config.MAX_CONTENT_LENGTH / 1048576)|int) }}</div>
+    </div>
+  </div>
+  <div class="d-flex gap-2">
+    <button class="btn btn-success">{{ t('create_exercise') }}</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('courses.view_course', course_id=course.id) }}">{{ t('cancel') }}</a>
+  </div>
+</form>
+{% endblock %}

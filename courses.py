@@ -1,8 +1,10 @@
+from datetime import datetime
 from flask import Blueprint, render_template, request, redirect, url_for, abort, flash
 from flask_login import current_user
 from auth import role_required
+from files import save_upload
 from i18n import t
-from models import db, User, Course, Enrollment, Resource, Attempt, Quiz, Post
+from models import db, User, Course, Enrollment, Resource, Attempt, Quiz, Post, Exercise, Submission
 
 courses_bp = Blueprint('courses', __name__)
 
@@ -36,10 +38,21 @@ def dashboard_student():
     for a in attempts:
         done_sets.setdefault(a.quiz.course_id, set()).add(a.quiz_id)
     done_map = {cid: len(ids) for cid, ids in done_sets.items()}
-    # quiz des cours suivis que l'étudiant n'a pas encore passés
+    # à faire : exercices pas encore rendus (non expirés, les plus proches d'abord), puis quiz pas encore passés
+    now = datetime.now()
+    rendus = {sub.exercise_id for sub in Submission.query.filter_by(student_id=current_user.id).all()}
+    exercices = [(ex, e.course) for e in inscrits for ex in e.course.exercises
+                 if ex.id not in rendus and (ex.date_limite is None or ex.date_limite > now)]
+    exercices.sort(key=lambda pair: (pair[0].date_limite is None, pair[0].date_limite or now))
+    todo = [{'kind': 'exercise', 'title': ex.titre, 'course': c.titre,
+             'url': url_for('exercises.view_exercise', exercise_id=ex.id),
+             'extra': (t('due_on', date=ex.date_limite.strftime('%d/%m %H:%M')) if ex.date_limite
+                       else t('no_deadline'))} for ex, c in exercices]
     done_ids = {a.quiz_id for a in attempts}
-    todo = [{'quiz': q, 'course': e.course}
-            for e in inscrits for q in e.course.quizzes if q.id not in done_ids]
+    todo += [{'kind': 'quiz', 'title': q.titre, 'course': e.course.titre,
+              'url': url_for('quiz.passer_quiz', quiz_id=q.id),
+              'extra': t('n_questions', n=len(q.questions))}
+             for e in inscrits for q in e.course.quizzes if q.id not in done_ids]
     # cours proposés : ceux auxquels l'étudiant n'est pas encore inscrit
     query = Course.query
     if course_ids:
@@ -47,7 +60,7 @@ def dashboard_student():
     suggested = query.order_by(Course.date_creation.desc()).limit(3).all()
     return render_template('student/dashboard.html', inscriptions=inscrits, stats=stats,
                            done_map=done_map, recent_attempts=attempts[:4],
-                           todo=todo[:5], todo_count=len(todo), suggested=suggested)
+                           todo=todo[:6], todo_count=len(todo), suggested=suggested)
 
 
 @courses_bp.route('/teacher')
@@ -99,8 +112,24 @@ def create_course():
 def add_resource(course_id):
     course = own_course_or_403(course_id)
     if request.method == 'POST':
-        db.session.add(Resource(titre=request.form['titre'], type=request.form['type'],
-                                url=request.form['url'], course_id=course.id))
+        titre = request.form['titre'].strip()
+        kind = request.form.get('type', 'fichier')
+        if kind == 'fichier':
+            stored = save_upload(request.files.get('fichier'), course.id)
+            if stored is None:
+                flash(t('flash_file_required'))
+                return render_template('teacher/resource_form.html', course=course)
+            resource = Resource(titre=titre, type='fichier', course_id=course.id, file=stored)
+        else:
+            url = request.form.get('url', '').strip()
+            if not url:
+                flash(t('flash_url_required'))
+                return render_template('teacher/resource_form.html', course=course)
+            if url.lower().startswith(('javascript:', 'data:', 'vbscript:')):
+                flash(t('flash_url_invalid'))
+                return render_template('teacher/resource_form.html', course=course)
+            resource = Resource(titre=titre, type=kind, url=url, course_id=course.id)
+        db.session.add(resource)
         db.session.commit()
         return redirect(url_for('courses.view_course', course_id=course.id))
     return render_template('teacher/resource_form.html', course=course)
@@ -161,4 +190,9 @@ def view_course(course_id):
         abort(403)
     if current_user.role == 'teacher' and course.teacher_id != current_user.id:
         abort(403)
-    return render_template('course.html', course=course)
+    my_subs = {}
+    if current_user.role == 'student':
+        rows = (Submission.query.join(Exercise, Submission.exercise_id == Exercise.id)
+                .filter(Submission.student_id == current_user.id, Exercise.course_id == course.id).all())
+        my_subs = {sub.exercise_id: sub for sub in rows}
+    return render_template('course.html', course=course, my_subs=my_subs, now=datetime.now())

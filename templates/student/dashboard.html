@@ -15,7 +15,7 @@
   </div>
   <div>
     {% if todo %}
-    <a class="btn btn-white btn-lg" href="{{ url_for('quiz.passer_quiz', quiz_id=todo[0].quiz.id) }}">{{ t('btn_next_quiz') }}</a>
+    <a class="btn btn-white btn-lg" href="{{ todo[0].url }}">{{ t('btn_next_exercise') if todo[0].kind == 'exercise' else t('btn_next_quiz') }}</a>
     {% else %}
     <a class="btn btn-white btn-lg" href="{{ url_for('courses.catalog') }}">{{ t('browse_catalog') }}</a>
     {% endif %}
@@ -103,8 +103,8 @@
       <ul class="mini-list">
         {% for item in todo %}
         <li class="todo-item">
-          <div class="grow"><span class="t">{{ item.quiz.titre }}</span><span class="s">{{ item.course.titre }} · {{ t('n_questions', n=item.quiz.questions|length) }}</span></div>
-          <a class="btn btn-primary btn-sm" href="{{ url_for('quiz.passer_quiz', quiz_id=item.quiz.id) }}">{{ t('take_quiz') }}</a>
+          <div class="grow"><span class="t">{{ item.title }}</span><span class="s">{{ item.course }} · {% if item.kind == 'exercise' %}{{ t('exercise_one') }} · {% endif %}{{ item.extra }}</span></div>
+          <a class="btn btn-primary btn-sm" href="{{ item.url }}">{{ t('take_quiz') if item.kind == 'quiz' else t('open') }}</a>
         </li>
         {% endfor %}
       </ul>

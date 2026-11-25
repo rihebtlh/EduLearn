@@ -9,8 +9,12 @@ Le script ne fait rien si les données de démo existent déjà.
 import random
 from datetime import datetime, timedelta
 from werkzeug.security import generate_password_hash
+import os
+import uuid
+from flask import current_app
 from app import create_app
-from models import db, User, Course, Enrollment, Resource, Quiz, Question, Attempt, Post
+from models import (db, User, Course, Enrollment, Resource, Quiz, Question, Attempt, Post,
+                    Exercise, Submission, StoredFile)
 
 PASSWORD = 'demo1234'
 
@@ -112,12 +116,69 @@ TEACHER_POSTS = [
     "Les ressources ont été mises à jour, pensez à les consulter.",
 ]
 
+EXERCISES = [  # (titre du cours, titre de l'exercice, consigne, jours avant/après aujourd'hui pour la date limite)
+    ('Introduction à Python', 'TP 1 — Manipuler des listes', "Écrivez un programme qui trie une liste de notes et affiche la moyenne.", 5),
+    ('Introduction à Python', 'TP 0 — Premier script', "Écrivez un script qui affiche votre nom. (Exercice déjà terminé.)", -3),
+    ('Développement web avec Flask', 'Mini-projet — Page de connexion', "Réalisez une page de connexion avec Flask et envoyez le code en archive.", 9),
+    ('Bases de données SQL', 'TD — Requêtes de jointure', "Répondez aux 5 questions du sujet et rendez un fichier avec vos requêtes.", 7),
+    ('UML et conception logicielle', "Diagramme de cas d'utilisation", "Modélisez les acteurs et les cas d'utilisation d'une bibliothèque.", 12),
+]
+
+
+def make_demo_file(course_id, name, text, owner_id=None):
+    """Crée un petit fichier de démonstration sur disque et son enregistrement."""
+    folder = current_app.config['UPLOAD_FOLDER']
+    os.makedirs(folder, exist_ok=True)
+    stored = uuid.uuid4().hex
+    path = os.path.join(folder, stored)
+    with open(path, 'w', encoding='utf-8') as handle:
+        handle.write(text)
+    record = StoredFile(original_name=name, stored_name=stored, size=os.path.getsize(path),
+                        mimetype='text/plain', course_id=course_id, owner_id=owner_id)
+    db.session.add(record)
+    return record
+
+
+def seed_exercises():
+    """Ajoute des exercices (avec sujets et rendus notés) aux cours de démonstration."""
+    now = datetime.now()
+    random.seed(11)
+    created = 0
+    for course_title, title, text, days in EXERCISES:
+        course = Course.query.filter_by(titre=course_title).first()
+        if course is None:
+            continue
+        ex = Exercise(titre=title, consigne=text, date_limite=now + timedelta(days=days), course_id=course.id,
+                      date_creation=now - timedelta(days=10))
+        ex.file = make_demo_file(course.id, 'sujet.txt', f'{title}\n\n{text}\n')
+        db.session.add(ex)
+        db.session.flush()
+        created += 1
+        for enrollment in course.enrollments:
+            if random.random() < 0.6:
+                sub = Submission(exercise_id=ex.id, student_id=enrollment.student_id,
+                                 commentaire=random.choice(['', 'Voici mon travail.', 'Merci pour le sujet !']),
+                                 date_depot=now - timedelta(days=random.randint(0, 4), hours=random.randint(0, 12)))
+                sub.file = make_demo_file(course.id, f'rendu_{enrollment.student.nom.split()[0].lower()}.txt',
+                                          'Travail de démonstration.\n', owner_id=enrollment.student_id)
+                if random.random() < 0.6:
+                    sub.note = random.choice([9, 11.5, 13, 14.5, 16, 17.5])
+                    sub.feedback = random.choice(['Bon travail.', 'À approfondir.', 'Très bien, continuez !'])
+                    sub.date_note = now
+                db.session.add(sub)
+    db.session.commit()
+    print(f'{created} exercices de démonstration créés (avec sujets et rendus).')
+
 
 def main():
     app = create_app()
     with app.app_context():
         if User.query.filter_by(email=TEACHERS[0][1]).first():
-            print('Les données de démo existent déjà : rien à faire.')
+            if Exercise.query.count() == 0:
+                print('Les données de démo existent déjà : ajout des exercices seulement.')
+                seed_exercises()
+            else:
+                print('Les données de démo existent déjà : rien à faire.')
             return
         random.seed(7)
         now = datetime.utcnow()
@@ -172,6 +233,7 @@ def main():
 
         print(f'Données de démo créées : {len(teachers)} enseignants, {len(students)} étudiants, '
               f'{len(courses)} cours, {n_att} résultats de quiz, {n_posts} messages.')
+        seed_exercises()
         print(f'Exemples de comptes (mot de passe : {PASSWORD}) :')
         print(f'  Étudiant   : {STUDENTS[0][1]}')
         print(f'  Enseignant : {TEACHERS[0][1]}')

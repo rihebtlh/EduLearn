@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% block title %}{{ exercise.titre }} · EduLearn{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ exercise.titre }}</h1>
+    <p class="sub">{{ exercise.course.titre }} · {% if exercise.date_limite %}{{ t('due_on', date=exercise.date_limite.strftime('%d/%m/%Y %H:%M')) }}{% else %}{{ t('no_deadline') }}{% endif %}</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-outline-secondary" href="{{ url_for('courses.view_course', course_id=exercise.course_id) }}">{{ t('back_course') }}</a>
+    {% if current_user.role == 'teacher' %}
+    <form method="post" action="{{ url_for('exercises.delete_exercise', exercise_id=exercise.id) }}" data-confirm="{{ t('confirm_delete_exercise') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-danger">{{ t('delete') }}</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="panel" style="margin-bottom:1.5rem">
+  <div class="panel-title"><h4>{{ t('instructions') }}</h4></div>
+  {% if exercise.consigne %}<p style="white-space:pre-line">{{ exercise.consigne }}</p>{% endif %}
+  {% if exercise.file %}
+  <a class="btn btn-outline-primary btn-sm" href="{{ url_for('files.download', file_id=exercise.file.id) }}">{{ t('download') }} · <span dir="ltr">{{ exercise.file.original_name }}</span> ({{ exercise.file.size|filesize }})</a>
+  {% elif not exercise.consigne %}<p class="empty-inline">–</p>{% endif %}
+</div>
+
+{% if current_user.role == 'student' %}
+<div class="panel">
+  <div class="panel-title">
+    <h4>{{ t('my_submission') }}</h4>
+    {% if mine and mine.note is not none %}
+      <span class="chip {{ 'chip-bad' if mine.note < 8 else ('chip-mid' if mine.note < 10 else 'chip-good') }}">{{ t('grade_label') }} : {{ mine.note }}/20</span>
+    {% endif %}
+  </div>
+
+  {% if mine %}
+    <p class="mb-1">{{ t('submitted_on', date=mine.date_depot.strftime('%d/%m/%Y %H:%M')) }}
+      {% if exercise.date_limite and mine.date_depot > exercise.date_limite %}<span class="chip chip-bad">{{ t('late') }}</span>{% endif %}</p>
+    {% if mine.file %}
+    <p class="mb-1"><a href="{{ url_for('files.download', file_id=mine.file.id) }}"><span dir="ltr">{{ mine.file.original_name }}</span></a> <span class="muted small">({{ mine.file.size|filesize }})</span></p>
+    {% endif %}
+    {% if mine.commentaire %}<p class="muted">{{ mine.commentaire }}</p>{% endif %}
+    {% if mine.note is not none %}
+    <div class="feedback-box"><strong>{{ t('teacher_feedback') }}</strong><p class="mb-0">{{ mine.feedback or '–' }}</p></div>
+    {% else %}<p class="muted">{{ t('not_graded_yet') }}</p>{% endif %}
+  {% endif %}
+
+  {% if mine and mine.note is not none %}
+    {# noté : plus de modification possible #}
+  {% elif closed %}
+    <p class="muted mb-0">{{ t('deadline_closed') }}</p>
+  {% else %}
+  <form method="post" action="{{ url_for('exercises.submit', exercise_id=exercise.id) }}" enctype="multipart/form-data" style="margin-top:1rem">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="mb-3">
+      <label class="form-label" for="fichier">{{ t('your_file') }}</label>
+      <input class="form-control" type="file" id="fichier" name="fichier" {% if not mine %}required{% endif %}>
+      <div class="form-text">{{ t('file_hint', mb=(config.MAX_CONTENT_LENGTH / 1048576)|int) }}</div>
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="commentaire">{{ t('comment_optional') }}</label>
+      <textarea class="form-control" id="commentaire" name="commentaire" rows="2">{{ mine.commentaire if mine and mine.commentaire }}</textarea>
+    </div>
+    <button class="btn btn-primary">{{ t('replace_work') if mine else t('submit_work') }}</button>
+  </form>
+  {% endif %}
+</div>
+
+{% else %}
+<div class="panel panel-flush table-scroll">
+  <div style="padding:1.2rem 1.4rem .2rem"><div class="panel-title mb-0"><h4>{{ t('submissions') }} ({{ submissions|length }})</h4></div></div>
+  {% if submissions %}
+  <table class="data-table">
+    <thead><tr><th>{{ t('student') }}</th><th>{{ t('submissions') }}</th><th>{{ t('grade_label') }}</th></tr></thead>
+    <tbody>
+    {% for s in submissions %}
+    <tr id="sub-{{ s.id }}">
+      <td><div class="cell-user"><span class="avatar avatar-sm">{{ s.student.nom[:1]|upper }}</span>{{ s.student.nom }}</div></td>
+      <td>
+        <div class="small muted">{{ s.date_depot.strftime('%d/%m/%Y %H:%M') }}
+          {% if exercise.date_limite and s.date_depot > exercise.date_limite %}<span class="chip chip-bad">{{ t('late') }}</span>{% endif %}</div>
+        {% if s.file %}<a href="{{ url_for('files.download', file_id=s.file.id) }}"><span dir="ltr">{{ s.file.original_name }}</span></a> <span class="muted small">({{ s.file.size|filesize }})</span>{% endif %}
+        {% if s.commentaire %}<div class="muted small">{{ s.commentaire }}</div>{% endif %}
+      </td>
+      <td>
+        <form class="grade-form" method="post" action="{{ url_for('exercises.grade', exercise_id=exercise.id, submission_id=s.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input class="form-control form-control-sm" name="note" type="number" step="0.25" min="0" max="20" value="{{ s.note if s.note is not none }}" placeholder="/20" required dir="ltr">
+          <input class="form-control form-control-sm" name="feedback" value="{{ s.feedback or '' }}" placeholder="{{ t('feedback_ph') }}">
+          <button class="btn btn-sm btn-success">{{ t('save_grade') }}</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty-inline" style="padding:0 1.4rem 1.2rem">{{ t('no_submissions') }}</p>
+  {% endif %}
+</div>
+
+{% if missing %}
+<div class="panel" style="margin-top:1.5rem">
+  <div class="panel-title"><h4>{{ t('not_submitted_yet') }} ({{ missing|length }})</h4></div>
+  <div class="chips" style="margin-top:0">
+    {% for st in missing %}<span class="chip-soft">{{ st.nom }}</span>{% endfor %}
+  </div>
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}
