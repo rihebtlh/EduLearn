@@ -146,6 +146,13 @@ def own_resource_or_403(resource_id):
         abort(403)
     return res
 
+def remove_file(res):
+    """Supprime du disque le fichier d'une ressource de type 'fichier'."""
+    if res.type == 'fichier':
+        try:
+            os.remove(os.path.join(upload_dir(), res.url))
+        except OSError:
+            pass
 
 @courses_bp.route('/resources/<int:resource_id>/edit', methods=['GET', 'POST'])
 @role_required('teacher')
