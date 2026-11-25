@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}EduLearn{% endblock %}
+{% block main_class %}full{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-inner">
+    <div>
+      <h1>{{ t('land_title') }}</h1>
+      <p class="lead">{{ t('land_sub') }}</p>
+      <div class="hero-actions">
+        <a class="btn btn-white btn-lg" href="{{ url_for('auth.register') }}">{{ t('create_account') }}</a>
+        <a class="btn btn-light-outline btn-lg" href="{{ url_for('auth.login') }}">{{ t('login_btn') }}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="features">
+  <div class="feature">
+    <div class="ico"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div>
+    <h3>{{ t('feat_courses_t') }}</h3>
+    <p>{{ t('feat_courses_d') }}</p>
+  </div>
+  <div class="feature">
+    <div class="ico"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+    <h3>{{ t('feat_quiz_t') }}</h3>
+    <p>{{ t('feat_quiz_d') }}</p>
+  </div>
+  <div class="feature">
+    <div class="ico"><svg width="24" height="24" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+    <h3>{{ t('feat_track_t') }}</h3>
+    <p>{{ t('feat_track_d') }}</p>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="cta-box">
+    <div><h2>{{ t('cta_title') }}</h2><p>{{ t('cta_sub') }}</p></div>
+    <a class="btn btn-white btn-lg" href="{{ url_for('auth.register') }}">{{ t('create_account') }}</a>
+  </div>
+</section>
+{% endblock %}
