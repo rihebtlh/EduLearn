@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('add_resource_title') }} · EduLearn{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ t('add_resource_title') }}</h1><p class="sub">{{ course.titre }}</p></div></div>
+<form method="post" enctype="multipart/form-data" class="panel" style="max-width:640px">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="mb-3">
+    <label class="form-label" for="titre">{{ t('title') }}</label>
+    <input class="form-control" id="titre" name="titre" required autofocus>
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="type">{{ t('source_type') }}</label>
+    <select class="form-select" id="type" name="type">
+      <option value="fichier">{{ t('res_file') }}</option>
+      <option value="video">{{ t('res_video_link') }}</option>
+      <option value="lien">{{ t('res_link') }}</option>
+    </select>
+  </div>
+  <div class="mb-4" id="fileBox">
+    <label class="form-label" for="fichier">{{ t('file_choose') }}</label>
+    <input class="form-control" type="file" id="fichier" name="fichier"
+           accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.zip,.png,.jpg,.jpeg,.mp4">
+    <div class="form-text">{{ t('file_hint', mb=(config.MAX_CONTENT_LENGTH / 1048576)|int) }}</div>
+  </div>
+  <div class="mb-4" id="urlBox" hidden>
+    <label class="form-label" for="url">{{ t('url_label') }}</label>
+    <input class="form-control" id="url" name="url" placeholder="https://…" dir="ltr">
+  </div>
+  <div class="d-flex gap-2">
+    <button class="btn btn-success">{{ t('add_resource_btn') }}</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('courses.view_course', course_id=course.id) }}">{{ t('cancel') }}</a>
+  </div>
+</form>
+<script>
+  (function(){
+    var type=document.getElementById('type'), fileBox=document.getElementById('fileBox'), urlBox=document.getElementById('urlBox');
+    var file=document.getElementById('fichier'), url=document.getElementById('url');
+    function sync(){
+      var isFile=type.value==='fichier';
+      fileBox.hidden=!isFile; urlBox.hidden=isFile;
+      file.required=isFile; url.required=!isFile;
+    }
+    type.addEventListener('change',sync); sync();
+  })();
+</script>
+{% endblock %}
