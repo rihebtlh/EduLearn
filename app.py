@@ -14,6 +14,7 @@ def create_app(config=None):
     app = Flask(__name__)
     app.config['SECRET_KEY'] = 'changer-cette-cle-en-production'
     app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///edulearn.db'
+    app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024
     if config:
         app.config.update(config)
 

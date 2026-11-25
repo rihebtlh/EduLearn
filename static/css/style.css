@@ -167,3 +167,28 @@ h1{font-weight:600;font-size:2rem} h2{font-weight:600;font-size:1.6rem} h4,h5{fo
 footer{color:var(--muted);font-size:.85rem;text-align:center;padding:1.25rem 0;border-top:1px solid var(--line)}
 @media (max-width:991px){.user-chip,.nav-tools{margin:.6rem 0}}
 @media (max-width:768px){h1{font-size:1.6rem}.auth-card{padding:1.25rem}}
+
+.file-input {
+  width: 100%;
+  padding: 0.5rem;
+  background: #0f1a17;
+  border: 1px dashed #2f4a40;
+  border-radius: 12px;
+  color: #9fb3aa;
+}
+
+.file-input::file-selector-button {
+  margin-right: 1rem;
+  padding: 0.6rem 1.2rem;
+  background: #2f7d5b;
+  color: #fff;
+  font-weight: 700;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.file-input::file-selector-button:hover {
+  background: #3a9a70;
+}

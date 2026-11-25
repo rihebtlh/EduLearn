@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}{{ course.titre }} · EduLearn{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ course.titre }}</h1>
+    <p class="sub">{{ t('teacher_label') }} {{ course.teacher.nom }} · {{ t('n_resources', n=course.resources|length) }} · {{ t('n_quizzes', n=course.quizzes|length) }}</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-outline-secondary" href="{{ url_for('forum.forum', course_id=course.id) }}">{{ t('course_forum') }}</a>
+    {% if current_user.role == 'teacher' %}
+      <a class="btn btn-outline-primary" href="{{ url_for('courses.course_progress', course_id=course.id) }}">{{ t('track_students') }}</a>
+      <a class="btn btn-outline-primary" href="{{ url_for('courses.edit_course', course_id=course.id) }}">Modifier</a>
+      <form method="post" action="{{ url_for('courses.delete_course', course_id=course.id) }}" style="display:inline"
+      onsubmit="return confirm('Supprimer ce cours et tout son contenu ?');">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button class="btn btn-outline-danger">Supprimer</button>
+</form>
+      {% endif %}
+  </div>
+</div>
+
+{% if course.description %}
+<div class="panel" style="margin-bottom:1.5rem"><p class="mb-0" style="white-space:pre-line">{{ course.description }}</p></div>
+{% endif %}
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="panel h-100">
+      <div class="panel-title">
+        <h4>{{ t('resources') }}</h4>
+        {% if current_user.role == 'teacher' %}<a class="btn btn-sm btn-outline-success" href="{{ url_for('courses.add_resource', course_id=course.id) }}">{{ t('add_resource') }}</a>{% endif %}
+      </div>
+      <ul class="item-list">
+        {% for r in course.resources %}
+        <li>
+          <span class="pill pill-type">{{ {'pdf': 'PDF', 'fichier': 'Fichier', 'video': t('res_video'), 'lien': t('res_link')}.get(r.type, r.type) }}</span>
+          <div class="grow"><a class="title" href="{{ url_for('courses.download_resource', resource_id=r.id) }}">{{ r.titre }}</a></div>
+        </li>
+        {% else %}<li class="empty-inline">{{ t('no_resources') }}</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="panel h-100">
+      <div class="panel-title">
+        <h4>{{ t('quiz') }}</h4>
+        {% if current_user.role == 'teacher' %}<a class="btn btn-sm btn-outline-success" href="{{ url_for('quiz.create_quiz', course_id=course.id) }}">{{ t('add_quiz') }}</a>{% endif %}
+      </div>
+      <ul class="item-list">
+        {% for q in course.quizzes %}
+        <li>
+          <div class="grow"><span class="fw-semibold">{{ q.titre }}</span><div class="muted small">{{ t('n_questions', n=q.questions|length) }}</div></div>
+          {% if current_user.role == 'student' %}<a class="btn btn-sm btn-primary" href="{{ url_for('quiz.passer_quiz', quiz_id=q.id) }}">{{ t('take_quiz') }}</a>{% endif %}
+        </li>
+        {% else %}<li class="empty-inline">{{ t('no_quiz') }}</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

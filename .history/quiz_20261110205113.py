@@ -1,0 +1,49 @@
+from flask import Blueprint, render_template, request, redirect, url_for, abort
+from flask_login import current_user
+from auth import role_required
+from courses import own_course_or_403, is_enrolled
+from models import db, Quiz, Question, Attempt
+
+quiz_bp = Blueprint('quiz', __name__)
+
+
+def corriger(quiz, reponses):
+    """Note sur 20 = 20 * (bonnes réponses / nombre de questions)."""
+    if not quiz.questions:
+        return 0.0
+    bonnes = sum(1 for q in quiz.questions if reponses.get(f'q{q.id}') == q.bonne_reponse)
+    return round(20 * bonnes / len(quiz.questions), 2)
+
+
+@quiz_bp.route('/courses/<int:course_id>/quiz/new', methods=['GET', 'POST'])
+@role_required('teacher')
+def create_quiz(course_id):
+    course = own_course_or_403(course_id)
+    if request.method == 'POST':
+        quiz = Quiz(titre=request.form['titre'], course_id=course.id)
+        for i in range(1, 6):
+            enonce = request.form.get(f'enonce{i}', '').strip()
+            bonne = request.form.get(f'bonne{i}', '')
+            if enonce and bonne in ('a', 'b', 'c', 'd'):
+                quiz.questions.append(Question(
+                    enonce=enonce, bonne_reponse=bonne,
+                    option_a=request.form.get(f'a{i}'), option_b=request.form.get(f'b{i}'),
+                    option_c=request.form.get(f'c{i}'), option_d=request.form.get(f'd{i}')))
+        db.session.add(quiz)
+        db.session.commit()
+        return redirect(url_for('courses.view_course', course_id=course.id))
+    return render_template('teacher/quiz_form.html', course=course)
+
+
+@quiz_bp.route('/quiz/<int:quiz_id>', methods=['GET', 'POST'])
+@role_required('student')
+def passer_quiz(quiz_id):
+    quiz = db.get_or_404(Quiz, quiz_id)
+    if not is_enrolled(quiz.course_id):
+        abort(403)
+    if request.method == 'POST':
+        score = corriger(quiz, request.form)
+        db.session.add(Attempt(score=score, student_id=current_user.id, quiz_id=quiz.id))
+        db.session.commit()
+        return render_template('student/result.html', quiz=quiz, score=score)
+    return render_template('student/quiz.html', quiz=quiz)
