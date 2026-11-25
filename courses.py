@@ -1,34 +1,12 @@
-import os
-import uuid
-from flask import Blueprint, render_template, request, redirect, url_for, abort, flash, current_app, send_from_directory
-from werkzeug.utils import secure_filename
+from datetime import datetime
+from flask import Blueprint, render_template, request, redirect, url_for, abort, flash
 from flask_login import current_user
 from auth import role_required
+from files import save_upload
 from i18n import t
-from models import db, User, Course, Enrollment, Resource, Attempt, Quiz, Post
+from models import db, User, Course, Enrollment, Resource, Attempt, Quiz, Post, Exercise, Submission
 
 courses_bp = Blueprint('courses', __name__)
-
-# Extensions autorisées pour les fichiers téléversés
-ALLOWED_EXTENSIONS = {'pdf', 'doc', 'docx', 'ppt', 'pptx', 'xls', 'xlsx', 'txt', 'zip',
-                      'png', 'jpg', 'jpeg', 'mp4'}
-
-
-def upload_dir():
-    folder = os.path.join(current_app.instance_path, 'uploads')
-    os.makedirs(folder, exist_ok=True)
-    return folder
-
-
-def save_upload(file):
-    """Enregistre le fichier sous un nom unique ; retourne (nom_stocké, nom_original) ou None si refusé."""
-    original = secure_filename(file.filename or '')
-    ext = original.rsplit('.', 1)[-1].lower() if '.' in original else ''
-    if not original or ext not in ALLOWED_EXTENSIONS:
-        return None
-    stored = f'{uuid.uuid4().hex}.{ext}'
-    file.save(os.path.join(upload_dir(), stored))
-    return stored, original
 
 
 def own_course_or_403(course_id):
@@ -60,12 +38,34 @@ def dashboard_student():
     for a in attempts:
         done_sets.setdefault(a.quiz.course_id, set()).add(a.quiz_id)
     done_map = {cid: len(ids) for cid, ids in done_sets.items()}
+    # dernières publications du forum dans les cours de l'étudiant
     posts = []
     if course_ids:
         posts = (Post.query.filter(Post.course_id.in_(course_ids))
                  .order_by(Post.date_post.desc()).limit(4).all())
+    # à faire : exercices pas encore rendus (non expirés, les plus proches d'abord), puis quiz pas encore passés
+    now = datetime.now()
+    rendus = {sub.exercise_id for sub in Submission.query.filter_by(student_id=current_user.id).all()}
+    exercices = [(ex, e.course) for e in inscrits for ex in e.course.exercises
+                 if ex.id not in rendus and (ex.date_limite is None or ex.date_limite > now)]
+    exercices.sort(key=lambda pair: (pair[0].date_limite is None, pair[0].date_limite or now))
+    todo = [{'kind': 'exercise', 'title': ex.titre, 'course': c.titre,
+             'url': url_for('exercises.view_exercise', exercise_id=ex.id),
+             'extra': (t('due_on', date=ex.date_limite.strftime('%d/%m %H:%M')) if ex.date_limite
+                       else t('no_deadline'))} for ex, c in exercices]
+    done_ids = {a.quiz_id for a in attempts}
+    todo += [{'kind': 'quiz', 'title': q.titre, 'course': e.course.titre,
+              'url': url_for('quiz.passer_quiz', quiz_id=q.id),
+              'extra': t('n_questions', n=len(q.questions))}
+             for e in inscrits for q in e.course.quizzes if q.id not in done_ids]
+    # cours proposés : ceux auxquels l'étudiant n'est pas encore inscrit
+    query = Course.query
+    if course_ids:
+        query = query.filter(~Course.id.in_(course_ids))
+    suggested = query.order_by(Course.date_creation.desc()).limit(3).all()
     return render_template('student/dashboard.html', inscriptions=inscrits, stats=stats,
-                           done_map=done_map, recent_attempts=attempts[:4], posts=posts)
+                           done_map=done_map, recent_attempts=attempts[:4], posts=posts,
+                           todo=todo[:6], todo_count=len(todo), suggested=suggested)
 
 
 @courses_bp.route('/teacher')
@@ -118,39 +118,33 @@ def add_resource(course_id):
     course = own_course_or_403(course_id)
     if request.method == 'POST':
         titre = request.form['titre'].strip()
-        file = request.files.get('fichier')
-        url = request.form.get('url', '').strip()
-        if file and file.filename:                      # fichier téléversé
-            saved = save_upload(file)
-            if not saved:
-                flash('Fichier refusé : extensions autorisées : ' + ', '.join(sorted(ALLOWED_EXTENSIONS)))
+        kind = request.form.get('type', 'fichier')
+        if kind == 'fichier':
+            stored = save_upload(request.files.get('fichier'), course.id)
+            if stored is None:
+                flash(t('flash_file_required'))
                 return render_template('teacher/resource_form.html', course=course)
-            stored, original = saved
-            res = Resource(titre=titre or original, type='fichier', url=stored, course_id=course.id)
-        elif url:                                       # lien externe
-            res = Resource(titre=titre or url, type=request.form.get('type') or 'lien',
-                           url=url, course_id=course.id)
+            resource = Resource(titre=titre, type='fichier', course_id=course.id, file=stored)
         else:
-            flash('Ajoutez un fichier ou un lien.')
-            return render_template('teacher/resource_form.html', course=course)
-        db.session.add(res)
+            url = request.form.get('url', '').strip()
+            if not url:
+                flash(t('flash_url_required'))
+                return render_template('teacher/resource_form.html', course=course)
+            if url.lower().startswith(('javascript:', 'data:', 'vbscript:')):
+                flash(t('flash_url_invalid'))
+                return render_template('teacher/resource_form.html', course=course)
+            resource = Resource(titre=titre, type=kind, url=url, course_id=course.id)
+        db.session.add(resource)
         db.session.commit()
         return redirect(url_for('courses.view_course', course_id=course.id))
     return render_template('teacher/resource_form.html', course=course)
+
+
 def own_resource_or_403(resource_id):
     res = db.get_or_404(Resource, resource_id)
     if res.course.teacher_id != current_user.id:
         abort(403)
     return res
-
-
-def remove_file(res):
-    """Supprime du disque le fichier d'une ressource de type 'fichier'."""
-    if res.type == 'fichier':
-        try:
-            os.remove(os.path.join(upload_dir(), res.url))
-        except OSError:
-            pass
 
 
 @courses_bp.route('/resources/<int:resource_id>/edit', methods=['GET', 'POST'])
@@ -161,12 +155,14 @@ def edit_resource(resource_id):
         res.titre = request.form['titre'].strip() or res.titre
         file = request.files.get('fichier')
         if file and file.filename:                      # remplacement du fichier
-            saved = save_upload(file)
-            if not saved:
+            stored = save_upload(file, res.course_id)
+            if stored is None:
                 flash('Fichier refusé : extension non autorisée.')
                 return render_template('teacher/resource_edit.html', res=res)
-            remove_file(res)                            # supprime l'ancien fichier
-            res.type, res.url = 'fichier', saved[0]
+            old_file = res.file
+            res.type, res.file, res.url = 'fichier', stored, None
+            if old_file is not None:                    # supprime l'ancien fichier
+                db.session.delete(old_file)
         db.session.commit()
         flash('Ressource modifiée.')
         return redirect(url_for('courses.view_course', course_id=res.course_id))
@@ -178,27 +174,12 @@ def edit_resource(resource_id):
 def delete_resource(resource_id):
     res = own_resource_or_403(resource_id)
     course_id = res.course_id
-    remove_file(res)
+    if res.file is not None:
+        db.session.delete(res.file)
     db.session.delete(res)
     db.session.commit()
     flash('Ressource supprimée.')
     return redirect(url_for('courses.view_course', course_id=course_id))
-
-@courses_bp.route('/resources/<int:resource_id>/download')
-@role_required('student', 'teacher', 'admin')
-def download_resource(resource_id):
-    res = db.get_or_404(Resource, resource_id)
-    if res.type != 'fichier':
-        return redirect(res.url)
-    course = res.course
-    if current_user.role == 'student' and not is_enrolled(course.id):
-        abort(403)
-    if current_user.role == 'teacher' and course.teacher_id != current_user.id:
-        abort(403)
-    ext = res.url.rsplit('.', 1)[-1]
-    nom = secure_filename(res.titre) or 'fichier'
-    return send_from_directory(upload_dir(), res.url, as_attachment=True,
-                               download_name=nom if nom.endswith('.' + ext) else f'{nom}.{ext}')
 
 
 @courses_bp.route('/courses/<int:course_id>/progress')
@@ -231,11 +212,8 @@ def edit_course(course_id):
 def delete_course(course_id):
     course = own_course_or_403(course_id)
     for r in course.resources:                      # supprime aussi les fichiers téléversés
-        if r.type == 'fichier':
-            try:
-                os.remove(os.path.join(upload_dir(), r.url))
-            except OSError:
-                pass
+        if r.file is not None:
+            db.session.delete(r.file)
     db.session.delete(course)
     db.session.commit()
     flash('Cours supprimé.')
@@ -283,4 +261,9 @@ def view_course(course_id):
         abort(403)
     if current_user.role == 'teacher' and course.teacher_id != current_user.id:
         abort(403)
-    return render_template('course.html', course=course)
+    my_subs = {}
+    if current_user.role == 'student':
+        rows = (Submission.query.join(Exercise, Submission.exercise_id == Exercise.id)
+                .filter(Submission.student_id == current_user.id, Exercise.course_id == course.id).all())
+        my_subs = {sub.exercise_id: sub for sub in rows}
+    return render_template('course.html', course=course, my_subs=my_subs, now=datetime.now())

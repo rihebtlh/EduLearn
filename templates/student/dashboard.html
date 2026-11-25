@@ -1,31 +1,131 @@
 {% extends 'base.html' %}
 {% block title %}{{ t('nav_my_courses') }} · EduLearn{% endblock %}
+{% block main_class %}wide{% endblock %}
 {% block content %}
-<div class="page-head">
-  <div><h1>{{ t('nav_my_courses') }}</h1><p class="sub">{{ t('hello', name=current_user.nom.split(' ')[0]) }}</p></div>
-  <div class="page-actions"><a class="btn btn-outline-primary" href="{{ url_for('courses.catalog') }}">{{ t('browse_catalog') }}</a></div>
-</div>
 
-{% if inscriptions %}
-<div class="course-grid">
-  {% for ins in inscriptions %}
-  <div class="course-card tone-{{ loop.index0 % 4 }}">
-    <div class="body">
-      <h5>{{ ins.course.titre }}</h5>
-      <p>{{ ins.course.description or t('no_desc') }}</p>
-      <div class="meta">{{ ins.course.teacher.nom }} · {{ t('n_quizzes', n=ins.course.quizzes|length) }}</div>
-    </div>
-    <div class="foot">
-      <a class="btn btn-primary btn-sm" href="{{ url_for('courses.view_course', course_id=ins.course_id) }}">{{ t('open') }}</a>
-      <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('forum.forum', course_id=ins.course_id) }}">{{ t('forum') }}</a>
-    </div>
+{# ---------- Bannière d'accueil ---------- #}
+<section class="welcome">
+  <div>
+    <h1>{{ t('welcome_title', name=current_user.nom.split(' ')[0]) }}</h1>
+    <p>
+      {% if not inscriptions %}{{ t('welcome_new') }}
+      {% elif todo_count %}{{ t('welcome_todo', n=todo_count) }}
+      {% else %}{{ t('welcome_done') }}{% endif %}
+    </p>
   </div>
-  {% endfor %}
+  <div>
+    {% if todo %}
+    <a class="btn btn-white btn-lg" href="{{ todo[0].url }}">{{ t('btn_next_exercise') if todo[0].kind == 'exercise' else t('btn_next_quiz') }}</a>
+    {% else %}
+    <a class="btn btn-white btn-lg" href="{{ url_for('courses.catalog') }}">{{ t('browse_catalog') }}</a>
+    {% endif %}
+  </div>
+</section>
+
+<div class="with-aside">
+  <div class="main-col">
+    <div class="stats">
+      <div class="stat"><b>{{ stats.courses }}</b><span>{{ t('stat_enrolled') }}</span></div>
+      <div class="stat"><b>{{ stats.quizzes }}</b><span>{{ t('quizzes_taken') }}</span></div>
+      <div class="stat"><b>{{ stats.average if stats.average is not none else '–' }}</b><span>{{ t('stat_overall_avg') }} /20</span></div>
+    </div>
+
+    {# ---------- Mes cours ---------- #}
+    {% if inscriptions %}
+    <div class="section-head"><h2>{{ t('nav_my_courses') }}</h2></div>
+    <div class="course-grid">
+      {% for ins in inscriptions %}
+      {% set total = ins.course.quizzes|length %}
+      {% set done = done_map.get(ins.course_id, 0) %}
+      <div class="course-card tone-{{ loop.index0 % 4 }}">
+        <div class="course-cover"><span>{{ ins.course.titre[:1]|upper }}</span></div>
+        <div class="body">
+          <h5>{{ ins.course.titre }}</h5>
+          <p>{{ ins.course.description or t('no_desc') }}</p>
+          <div class="meta">{{ t('by_teacher', name=ins.course.teacher.nom) }}</div>
+          <div class="card-progress">
+            {% if total %}
+            <div class="lbl"><span>{{ t('quizzes_done', done=done, total=total) }}</span></div>
+            <div class="score-track"><div class="score-fill" data-pct="{{ (done / total * 100)|round|int }}"></div></div>
+            {% else %}
+            <div class="lbl"><span>{{ t('no_quiz_yet') }}</span></div>
+            {% endif %}
+          </div>
+        </div>
+        <div class="foot">
+          <a class="btn btn-primary btn-sm" href="{{ url_for('courses.view_course', course_id=ins.course_id) }}">{{ t('open') }}</a>
+          <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('forum.forum', course_id=ins.course_id) }}">{{ t('forum') }}</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {# ---------- Cours à découvrir (dès le premier jour) ---------- #}
+    {% if suggested %}
+    <div class="section-head">
+      <h2>{{ t('suggested_title') }}</h2>
+      <a href="{{ url_for('courses.catalog') }}">{{ t('browse_catalog') }}</a>
+    </div>
+    <div class="course-grid">
+      {% for c in suggested %}
+      <div class="course-card tone-{{ (loop.index0 + inscriptions|length) % 4 }}">
+        <div class="course-cover"><span>{{ c.titre[:1]|upper }}</span></div>
+        <div class="body">
+          <h5>{{ c.titre }}</h5>
+          <p>{{ c.description or t('no_desc') }}</p>
+          <div class="meta">{{ t('by_teacher', name=c.teacher.nom) }}</div>
+          <div class="chips">
+            <span class="chip-soft">{{ t('n_resources', n=c.resources|length) }}</span>
+            <span class="chip-soft">{{ t('n_quizzes', n=c.quizzes|length) }}</span>
+            <span class="chip-soft">{{ t('n_students', n=c.enrollments|length) }}</span>
+          </div>
+        </div>
+        <div class="foot">
+          <form method="post" action="{{ url_for('courses.enroll', course_id=c.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-sm btn-primary">{{ t('enroll') }}</button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% elif not inscriptions %}
+    <div class="empty"><p class="mb-0">{{ t('no_catalog') }}</p></div>
+    {% endif %}
+  </div>
+
+  <aside class="side-col">
+    {# ---------- À faire ---------- #}
+    <div class="side-card">
+      <h4>{{ t('todo_title') }}</h4>
+      {% if todo %}
+      <ul class="mini-list">
+        {% for item in todo %}
+        <li class="todo-item">
+          <div class="grow"><span class="t">{{ item.title }}</span><span class="s">{{ item.course }} · {% if item.kind == 'exercise' %}{{ t('exercise_one') }} · {% endif %}{{ item.extra }}</span></div>
+          <a class="btn btn-primary btn-sm" href="{{ item.url }}">{{ t('take_quiz') if item.kind == 'quiz' else t('open') }}</a>
+        </li>
+        {% endfor %}
+      </ul>
+      {% elif inscriptions %}<p class="empty-inline">{{ t('todo_empty') }}</p>
+      {% else %}<p class="empty-inline">{{ t('todo_not_enrolled') }}</p>{% endif %}
+    </div>
+
+    {# ---------- Derniers résultats ---------- #}
+    <div class="side-card">
+      <h4>{{ t('latest_results') }}</h4>
+      {% if recent_attempts %}
+      <ul class="mini-list">
+        {% for a in recent_attempts %}
+        <li>
+          <div class="grow"><span class="t">{{ a.quiz.titre }}</span><span class="s">{{ a.quiz.course.titre }} · {{ a.date_passage.strftime('%d/%m') }}</span></div>
+          <span class="chip {{ 'chip-bad' if a.score < 8 else ('chip-mid' if a.score < 10 else 'chip-good') }}">{{ a.score }}/20</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="empty-inline">{{ t('no_quiz_taken') }}</p>{% endif %}
+    </div>
+  </aside>
 </div>
-{% else %}
-<div class="empty">
-  <p>{{ t('no_enrollment') }}</p>
-  <a class="btn btn-primary" href="{{ url_for('courses.catalog') }}">{{ t('browse_catalog') }}</a>
-</div>
-{% endif %}
 {% endblock %}

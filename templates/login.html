@@ -1,21 +1,29 @@
 {% extends 'base.html' %}
 {% block title %}{{ t('login_title') }} · EduLearn{% endblock %}
+{% block main_class %}full{% endblock %}
+{% block flashes %}{% endblock %}
 {% block content %}
-<div class="auth-wrap">
-  <h1>{{ t('login_title') }}</h1>
-  <p class="sub">{{ t('login_sub') }}</p>
-  <form method="post" class="auth-card">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <div class="mb-3">
-      <label class="form-label" for="email">{{ t('email') }}</label>
-      <input class="form-control" id="email" type="email" name="email" placeholder="you@example.dz" required autofocus dir="ltr">
+<div class="split">
+  {% include '_auth_art.html' %}
+  <section class="split-form">
+    <div class="auth-wrap">
+      <h1>{{ t('login_title') }}</h1>
+      <p class="sub">{{ t('login_sub') }}</p>
+      {% for m in get_flashed_messages() %}<div class="flash" role="status">{{ m }}</div>{% endfor %}
+      <form method="post" class="auth-card">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-3">
+          <label class="form-label" for="email">{{ t('email') }}</label>
+          <input class="form-control" id="email" type="email" name="email" placeholder="you@example.dz" required autofocus dir="ltr">
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="password">{{ t('password') }}</label>
+          <input class="form-control" id="password" type="password" name="password" required dir="ltr">
+        </div>
+        <button class="btn btn-primary">{{ t('login_btn') }}</button>
+      </form>
+      <p class="auth-alt">{{ t('no_account') }} <a href="{{ url_for('auth.register') }}">{{ t('create_account') }}</a></p>
     </div>
-    <div class="mb-3">
-      <label class="form-label" for="password">{{ t('password') }}</label>
-      <input class="form-control" id="password" type="password" name="password" required dir="ltr">
-    </div>
-    <button class="btn btn-primary">{{ t('login_btn') }}</button>
-  </form>
-  <p class="auth-alt">{{ t('no_account') }} <a href="{{ url_for('auth.register') }}">{{ t('create_account') }}</a></p>
+  </section>
 </div>
 {% endblock %}

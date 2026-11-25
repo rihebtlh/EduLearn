@@ -34,8 +34,15 @@
       <ul class="item-list">
         {% for r in course.resources %}
         <li>
-          <span class="pill pill-type">{{ {'pdf': 'PDF', 'fichier': 'Fichier', 'video': t('res_video'), 'lien': t('res_link')}.get(r.type, r.type) }}</span>
-          <div class="grow"><a class="title" href="{{ url_for('courses.download_resource', resource_id=r.id) }}">{{ r.titre }}</a></div>
+          <span class="pill pill-type">{{ {'pdf': 'PDF', 'fichier': t('res_file'), 'video': t('res_video'), 'lien': t('res_link')}.get(r.type, r.type) }}</span>
+          <div class="grow">
+            {% if r.file %}
+            <a class="title" href="{{ url_for('files.download', file_id=r.file.id) }}">{{ r.titre }}</a>
+            <div class="muted small"><span dir="ltr">{{ r.file.original_name }}</span> · {{ r.file.size|filesize }}</div>
+            {% else %}
+            <a class="title" href="{{ r.url }}" target="_blank" rel="noopener">{{ r.titre }}</a>
+            {% endif %}
+          </div>
           {% if current_user.role == 'teacher' %}
             <a class="btn btn-sm btn-outline-primary" href="{{ url_for('courses.edit_resource', resource_id=r.id) }}">Modifier</a>
             <form method="post" action="{{ url_for('courses.delete_resource', resource_id=r.id) }}" style="display:inline"
@@ -73,5 +80,34 @@
       </ul>
     </div>
   </div>
+</div>
+
+<div class="panel" style="margin-top:1.5rem">
+  <div class="panel-title">
+    <h4>{{ t('exercises') }}</h4>
+    {% if current_user.role == 'teacher' %}<a class="btn btn-sm btn-outline-success" href="{{ url_for('exercises.create_exercise', course_id=course.id) }}">{{ t('add_exercise') }}</a>{% endif %}
+  </div>
+  <ul class="item-list">
+    {% for ex in course.exercises %}
+    {% set sub = my_subs.get(ex.id) if my_subs else none %}
+    <li>
+      <div class="grow">
+        <a class="title" href="{{ url_for('exercises.view_exercise', exercise_id=ex.id) }}">{{ ex.titre }}</a>
+        <div class="muted small">{% if ex.date_limite %}{{ t('due_on', date=ex.date_limite.strftime('%d/%m/%Y %H:%M')) }}{% else %}{{ t('no_deadline') }}{% endif %}{% if ex.file %} · {{ ex.file.original_name }}{% endif %}</div>
+      </div>
+      {% if current_user.role == 'teacher' %}
+        <span class="chip chip-mid">{{ t('submissions') }} : {{ ex.submissions|length }}</span>
+      {% elif sub and sub.note is not none %}
+        <span class="chip {{ 'chip-bad' if sub.note < 8 else ('chip-mid' if sub.note < 10 else 'chip-good') }}">{{ sub.note }}/20</span>
+      {% elif sub %}
+        <span class="pill pill-ok">{{ t('ex_submitted') }}</span>
+      {% elif ex.date_limite and now > ex.date_limite %}
+        <span class="chip chip-bad">{{ t('ex_missed') }}</span>
+      {% else %}
+        <span class="pill">{{ t('ex_todo') }}</span>
+      {% endif %}
+    </li>
+    {% else %}<li class="empty-inline">{{ t('no_exercises') }}</li>{% endfor %}
+  </ul>
 </div>
 {% endblock %}

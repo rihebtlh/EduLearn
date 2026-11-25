@@ -6,27 +6,90 @@
   <div class="page-actions"><a class="btn btn-success" href="{{ url_for('courses.create_course') }}">{{ t('new_course_btn') }}</a></div>
 </div>
 
-{% if courses %}
-<div class="course-grid">
-  {% for c in courses %}
-  <div class="course-card tone-{{ loop.index0 % 4 }}">
-    <div class="body">
-      <h5>{{ c.titre }}</h5>
-      <p>{{ c.description or t('no_desc') }}</p>
-      <div class="meta">{{ t('n_students', n=c.enrollments|length) }} · {{ t('n_resources', n=c.resources|length) }} · {{ t('n_quizzes', n=c.quizzes|length) }}</div>
+<div class="with-aside">
+  <div class="main-col">
+    <div class="stats">
+      <div class="stat"><b>{{ stats.courses }}</b><span>{{ t('nav_my_courses') }}</span></div>
+      <div class="stat"><b>{{ stats.students }}</b><span>{{ t('stat_students_total') }}</span></div>
+      <div class="stat"><b>{{ stats.quizzes }}</b><span>{{ t('stat_quizzes_created') }}</span></div>
+      <div class="stat"><b>{{ stats.average if stats.average is not none else '–' }}</b><span>{{ t('stat_students_avg') }} /20</span></div>
     </div>
-    <div class="foot">
-      <a class="btn btn-primary btn-sm" href="{{ url_for('courses.view_course', course_id=c.id) }}">{{ t('open') }}</a>
-      <a class="btn btn-outline-primary btn-sm" href="{{ url_for('courses.course_progress', course_id=c.id) }}">{{ t('tracking') }}</a>
-      <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('forum.forum', course_id=c.id) }}">{{ t('forum') }}</a>
+
+    {% if courses %}
+    <div class="course-grid">
+      {% for c in courses %}
+      <div class="course-card tone-{{ loop.index0 % 4 }}">
+        <div class="course-cover"><span>{{ c.titre[:1]|upper }}</span></div>
+        <div class="body">
+          <h5>{{ c.titre }}</h5>
+          <p>{{ c.description or t('no_desc') }}</p>
+          <div class="chips">
+            <span class="chip-soft">{{ t('n_students', n=c.enrollments|length) }}</span>
+            <span class="chip-soft">{{ t('n_resources', n=c.resources|length) }}</span>
+            <span class="chip-soft">{{ t('n_quizzes', n=c.quizzes|length) }}</span>
+          </div>
+        </div>
+        <div class="foot">
+          <a class="btn btn-primary btn-sm" href="{{ url_for('courses.view_course', course_id=c.id) }}">{{ t('open') }}</a>
+          <a class="btn btn-outline-primary btn-sm" href="{{ url_for('courses.course_progress', course_id=c.id) }}">{{ t('tracking') }}</a>
+          <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('forum.forum', course_id=c.id) }}">{{ t('forum') }}</a>
+        </div>
+      </div>
+      {% endfor %}
     </div>
+    {% else %}
+    <div class="empty">
+      <p>{{ t('no_teacher_courses') }}</p>
+      <a class="btn btn-success" href="{{ url_for('courses.create_course') }}">{{ t('create_first') }}</a>
+    </div>
+    {% endif %}
   </div>
-  {% endfor %}
+
+  <aside class="side-col">
+    <div class="side-card">
+      <h4>{{ t('top_courses') }}</h4>
+      {% if top %}
+      <ul class="mini-list">
+        {% for c in top %}
+        <li>
+          <div class="grow"><a class="t" href="{{ url_for('courses.view_course', course_id=c.id) }}">{{ c.titre }}</a></div>
+          <span class="chip chip-mid">{{ t('n_students', n=c.enrollments|length) }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="empty-inline">{{ t('nothing_yet') }}</p>{% endif %}
+    </div>
+
+    <div class="side-card">
+      <h4>{{ t('latest_student_results') }}</h4>
+      {% if latest %}
+      <ul class="mini-list">
+        {% for l in latest %}
+        <li>
+          <div class="grow"><span class="t">{{ l.student }}</span><span class="s">{{ l.quiz }} · {{ l.date.strftime('%d/%m') }}</span></div>
+          <span class="chip {{ 'chip-bad' if l.score < 8 else ('chip-mid' if l.score < 10 else 'chip-good') }}">{{ l.score }}/20</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="empty-inline">{{ t('nothing_yet') }}</p>{% endif %}
+    </div>
+
+    <div class="side-card">
+      <h4>{{ t('recent_posts') }}</h4>
+      {% if posts %}
+      <ul class="mini-list">
+        {% for p in posts %}
+        <li>
+          <span class="avatar avatar-sm">{{ p.author.nom[:1]|upper }}</span>
+          <div class="grow">
+            <a class="t" href="{{ url_for('forum.forum', course_id=p.course_id) }}">{{ p.author.nom }} · {{ p.course.titre }}</a>
+            <div class="snippet">{{ p.contenu|truncate(70) }}</div>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="empty-inline">{{ t('nothing_yet') }}</p>{% endif %}
+    </div>
+  </aside>
 </div>
-{% else %}
-<div class="empty">
-  <p>{{ t('no_teacher_courses') }}</p>
-  <a class="btn btn-success" href="{{ url_for('courses.create_course') }}">{{ t('create_first') }}</a>
-</div>
-{% endif %}
 {% endblock %}
