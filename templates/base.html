@@ -109,6 +109,10 @@
 
 <script src="{{ url_for('static', filename='vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
 <script>
+  // Largeur des barres de progression : <div data-pct="75"> -> width:75%
+  document.querySelectorAll('[data-pct]').forEach(function(el){
+    el.style.width=el.getAttribute('data-pct')+'%';
+  });
   function toggleTheme(){
     var h=document.documentElement,n=h.getAttribute('data-bs-theme')==='dark'?'light':'dark';
     h.setAttribute('data-bs-theme',n);

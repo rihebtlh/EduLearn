@@ -18,7 +18,7 @@
       <td>
         {% if s.moyenne is not none %}
         <div class="score">
-          <div class="score-track"><div class="score-fill {{ 'bad' if s.moyenne < 8 else ('low' if s.moyenne < 10 else '') }}" style="width:{{ (s.moyenne / 20 * 100)|round|int }}%"></div></div>
+          <div class="score-track"><div class="score-fill {{ 'bad' if s.moyenne < 8 else ('low' if s.moyenne < 10 else '') }}" data-pct="{{ (s.moyenne / 20 * 100)|round|int }}"></div></div>
           <b>{{ s.moyenne }}</b>
         </div>
         {% else %}<span class="muted">{{ t('no_quiz_taken') }}</span>{% endif %}

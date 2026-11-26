@@ -1,25 +1,24 @@
 {% extends 'base.html' %}
-{% block title %}{{ t('tracking') }} · {{ course.titre }}{% endblock %}
+{% block title %}{{ t('nav_progress') }} · EduLearn{% endblock %}
 {% block content %}
 <div class="page-head">
-  <div><h1>{{ t('track_students') }}</h1><p class="sub">{{ course.titre }}</p></div>
-  <div class="page-actions"><a class="btn btn-outline-secondary" href="{{ url_for('courses.view_course', course_id=course.id) }}">{{ t('back_course') }}</a></div>
+  <div><h1>{{ t('nav_progress') }}</h1><p class="sub">{{ t('progress_sub') }}</p></div>
 </div>
 
-{% if stats %}
+{% if rows %}
 <div class="panel panel-flush table-scroll">
   <table class="data-table">
-    <thead><tr><th>{{ t('student') }}</th><th>{{ t('quizzes_taken') }}</th><th>{{ t('average') }}</th></tr></thead>
+    <thead><tr><th>{{ t('course') }}</th><th>{{ t('quizzes_taken') }}</th><th>{{ t('average') }}</th></tr></thead>
     <tbody>
-    {% for s in stats %}
+    {% for r in rows %}
     <tr>
-      <td><div class="cell-user"><span class="avatar avatar-sm">{{ s.etudiant[:1]|upper }}</span>{{ s.etudiant }}</div></td>
-      <td>{{ s.nb_quiz }}</td>
+      <td class="fw-semibold">{{ r.cours }}</td>
+      <td>{{ r.nb_quiz }}</td>
       <td>
-        {% if s.moyenne is not none %}
+        {% if r.moyenne is not none %}
         <div class="score">
-          <div class="score-track"><div class="score-fill {{ 'bad' if s.moyenne < 8 else ('low' if s.moyenne < 10 else '') }}" data-pct="{{ (s.moyenne / 20 * 100)|round|int }}"></div></div>
-          <b>{{ s.moyenne }}</b>
+          <div class="score-track"><div class="score-fill {{ 'bad' if r.moyenne < 8 else ('low' if r.moyenne < 10 else '') }}" data-pct="{{ (r.moyenne / 20 * 100)|round|int }}"></div></div>
+          <b>{{ r.moyenne }}</b>
         </div>
         {% else %}<span class="muted">{{ t('no_quiz_taken') }}</span>{% endif %}
       </td>
@@ -29,6 +28,9 @@
   </table>
 </div>
 {% else %}
-<div class="empty"><p class="mb-0">{{ t('no_students') }}</p></div>
+<div class="empty">
+  <p>{{ t('enroll_to_track') }}</p>
+  <a class="btn btn-primary" href="{{ url_for('courses.catalog') }}">{{ t('browse_catalog') }}</a>
+</div>
 {% endif %}
 {% endblock %}
