@@ -220,6 +220,26 @@ TR = {
     'flash_graded': ('Note enregistrée.', 'Grade saved.', 'تم حفظ العلامة.'),
     'flash_bad_grade': ('La note doit être comprise entre 0 et 20.', 'The grade must be between 0 and 20.', 'يجب أن تكون العلامة بين 0 و20.'),
     'flash_file_too_big': ('Fichier trop volumineux (maximum {mb} Mo).', 'File too large (maximum {mb} MB).', 'الملف كبير جدًا (الحد الأقصى {mb} م.ب).'),
+    # --- modification / suppression (cours, quiz, ressources) ---
+    'edit': ('Modifier', 'Edit', 'تعديل'),
+    'save': ('Enregistrer', 'Save', 'حفظ'),
+    'confirm_delete_quiz': ('Supprimer ce quiz ?', 'Delete this quiz?', 'حذف هذا الاختبار؟'),
+    'confirm_delete_resource': ('Supprimer cette ressource ?', 'Delete this resource?', 'حذف هذا المورد؟'),
+    'flash_course_edited': ('Cours modifié.', 'Course updated.', 'تم تعديل الدورة.'),
+    'flash_course_deleted': ('Cours supprimé.', 'Course deleted.', 'تم حذف الدورة.'),
+    'flash_quiz_edited': ('Quiz modifié.', 'Quiz updated.', 'تم تعديل الاختبار.'),
+    'flash_quiz_deleted': ('Quiz supprimé.', 'Quiz deleted.', 'تم حذف الاختبار.'),
+    'flash_resource_edited': ('Ressource modifiée.', 'Resource updated.', 'تم تعديل المورد.'),
+    'flash_resource_deleted': ('Ressource supprimée.', 'Resource deleted.', 'تم حذف المورد.'),
+    'edit_resource_title': ('Modifier la ressource', 'Edit resource', 'تعديل المورد'),
+    'current_file': ('Fichier actuel', 'Current file', 'الملف الحالي'),
+    'replace_file_opt': ('Remplacer le fichier (facultatif)', 'Replace the file (optional)', 'استبدال الملف (اختياري)'),
+    'replace_link_by_file': ('Ou remplacer le lien par un fichier (facultatif)', 'Or replace the link with a file (optional)', 'أو استبدل الرابط بملف (اختياري)'),
+    'edit_course_title': ('Modifier le cours', 'Edit course', 'تعديل الدورة'),
+    'edit_quiz_title': ('Modifier le quiz', 'Edit quiz', 'تعديل الاختبار'),
+    'question_blank_ignored': ('Question {n} (vide = ignorée)', 'Question {n} (blank = ignored)', 'السؤال {n} (فارغ = يُتجاهل)'),
+    'correct_answer_is': ('Bonne réponse : {l}', 'Correct answer: {l}', 'الإجابة الصحيحة: {l}'),
+    'flash_ext_refused': ('Fichier refusé : extension non autorisée.', 'File refused: extension not allowed.', 'تم رفض الملف: الامتداد غير مسموح.'),
 }
 
 

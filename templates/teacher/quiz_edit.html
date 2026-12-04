@@ -1,29 +1,29 @@
 {% extends 'base.html' %}
-{% block title %}Modifier le quiz · EduLearn{% endblock %}
+{% block title %}{{ t('edit_quiz_title') }} · EduLearn{% endblock %}
 {% block content %}
-<div class="page-head"><div><h1>Modifier le quiz</h1><p class="sub">{{ quiz.course.titre }}</p></div></div>
+<div class="page-head"><div><h1>{{ t('edit_quiz_title') }}</h1><p class="sub">{{ quiz.course.titre }}</p></div></div>
 <form method="post" style="max-width:800px">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <div class="panel mb-3">
-    <label class="form-label" for="titre">Titre du quiz</label>
+    <label class="form-label" for="titre">{{ t('quiz_title') }}</label>
     <input class="form-control" id="titre" name="titre" value="{{ quiz.titre }}" required>
   </div>
   {% set n = [5, quiz.questions|length + 2]|max %}
   {% for i in range(1, n + 1) %}
     {% set q = quiz.questions[i-1] if i <= quiz.questions|length else none %}
     <div class="panel mb-3">
-      <input class="form-control mb-2" name="enonce{{ i }}" placeholder="Question {{ i }} (vide = ignorée)" value="{{ q.enonce if q else '' }}">
+      <input class="form-control mb-2" name="enonce{{ i }}" placeholder="{{ t('question_blank_ignored', n=i) }}" value="{{ q.enonce if q else '' }}">
       {% for l in ['a', 'b', 'c', 'd'] %}
-        <input class="form-control mb-1" name="{{ l }}{{ i }}" placeholder="Option {{ l }}" value="{{ q['option_' ~ l] if q else '' }}">
+        <input class="form-control mb-1" name="{{ l }}{{ i }}" placeholder="{{ t('option') }} {{ l }}" value="{{ q['option_' ~ l] if q else '' }}">
       {% endfor %}
       <select class="form-select mt-2" name="bonne{{ i }}">
         {% for l in ['a', 'b', 'c', 'd'] %}
-          <option value="{{ l }}" {% if q and q.bonne_reponse == l %}selected{% endif %}>Bonne réponse : {{ l }}</option>
+          <option value="{{ l }}" {% if q and q.bonne_reponse == l %}selected{% endif %}>{{ t('correct_answer_is', l=l) }}</option>
         {% endfor %}
       </select>
     </div>
   {% endfor %}
-  <button class="btn btn-primary">Enregistrer</button>
-  <a class="btn btn-outline-secondary" href="{{ url_for('courses.view_course', course_id=quiz.course_id) }}">Annuler</a>
+  <button class="btn btn-primary">{{ t('save') }}</button>
+  <a class="btn btn-outline-secondary" href="{{ url_for('courses.view_course', course_id=quiz.course_id) }}">{{ t('cancel') }}</a>
 </form>
 {% endblock %}

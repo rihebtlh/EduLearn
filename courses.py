@@ -164,14 +164,14 @@ def edit_resource(resource_id):
         if file and file.filename:                      # remplacement du fichier
             stored = save_upload(file, res.course_id)
             if stored is None:
-                flash('Fichier refusé : extension non autorisée.')
+                flash(t('flash_ext_refused'))
                 return render_template('teacher/resource_edit.html', res=res)
             old_file = res.file
             res.type, res.file, res.url = 'fichier', stored, None
             if old_file is not None:                    # supprime l'ancien fichier
                 db.session.delete(old_file)
         db.session.commit()
-        flash('Ressource modifiée.')
+        flash(t('flash_resource_edited'))
         return redirect(url_for('courses.view_course', course_id=res.course_id))
     return render_template('teacher/resource_edit.html', res=res)
 
@@ -185,7 +185,7 @@ def delete_resource(resource_id):
         db.session.delete(res.file)
     db.session.delete(res)
     db.session.commit()
-    flash('Ressource supprimée.')
+    flash(t('flash_resource_deleted'))
     return redirect(url_for('courses.view_course', course_id=course_id))
 
 
@@ -209,7 +209,7 @@ def edit_course(course_id):
         course.titre = request.form['titre'].strip()
         course.description = request.form['description']
         db.session.commit()
-        flash('Cours modifié.')
+        flash(t('flash_course_edited'))
         return redirect(url_for('courses.view_course', course_id=course.id))
     return render_template('teacher/course_edit.html', course=course)
 
@@ -223,7 +223,7 @@ def delete_course(course_id):
             db.session.delete(r.file)
     db.session.delete(course)
     db.session.commit()
-    flash('Cours supprimé.')
+    flash(t('flash_course_deleted'))
     return redirect(url_for('courses.dashboard_teacher'))
 
 # ---------- Étudiant ----------

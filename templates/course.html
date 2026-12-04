@@ -10,11 +10,11 @@
     <a class="btn btn-outline-secondary" href="{{ url_for('forum.forum', course_id=course.id) }}">{{ t('course_forum') }}</a>
     {% if current_user.role == 'teacher' %}
       <a class="btn btn-outline-primary" href="{{ url_for('courses.course_progress', course_id=course.id) }}">{{ t('track_students') }}</a>
-      <a class="btn btn-outline-primary" href="{{ url_for('courses.edit_course', course_id=course.id) }}">Modifier</a>
+      <a class="btn btn-outline-primary" href="{{ url_for('courses.edit_course', course_id=course.id) }}">{{ t('edit') }}</a>
       <form method="post" action="{{ url_for('courses.delete_course', course_id=course.id) }}" style="display:inline"
-            onsubmit="return confirm('Supprimer ce cours et tout son contenu ?');">
+            data-confirm="{{ t('confirm_delete_course') }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <button class="btn btn-outline-danger">Supprimer</button>
+        <button class="btn btn-outline-danger">{{ t('delete') }}</button>
       </form>
     {% endif %}
   </div>
@@ -44,11 +44,11 @@
             {% endif %}
           </div>
           {% if current_user.role == 'teacher' %}
-            <a class="btn btn-sm btn-outline-primary" href="{{ url_for('courses.edit_resource', resource_id=r.id) }}">Modifier</a>
+            <a class="btn btn-sm btn-outline-primary" href="{{ url_for('courses.edit_resource', resource_id=r.id) }}">{{ t('edit') }}</a>
             <form method="post" action="{{ url_for('courses.delete_resource', resource_id=r.id) }}" style="display:inline"
-                  onsubmit="return confirm('Supprimer cette ressource ?');">
+                  data-confirm="{{ t('confirm_delete_resource') }}">
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-              <button class="btn btn-sm btn-outline-danger">Supprimer</button>
+              <button class="btn btn-sm btn-outline-danger">{{ t('delete') }}</button>
             </form>
           {% endif %}
         </li>
@@ -68,11 +68,11 @@
           <div class="grow"><span class="fw-semibold">{{ q.titre }}</span><div class="muted small">{{ t('n_questions', n=q.questions|length) }}</div></div>
           {% if current_user.role == 'student' %}<a class="btn btn-sm btn-primary" href="{{ url_for('quiz.passer_quiz', quiz_id=q.id) }}">{{ t('take_quiz') }}</a>{% endif %}
           {% if current_user.role == 'teacher' %}
-            <a class="btn btn-sm btn-outline-primary" href="{{ url_for('quiz.edit_quiz', quiz_id=q.id) }}">Modifier</a>
+            <a class="btn btn-sm btn-outline-primary" href="{{ url_for('quiz.edit_quiz', quiz_id=q.id) }}">{{ t('edit') }}</a>
             <form method="post" action="{{ url_for('quiz.delete_quiz', quiz_id=q.id) }}" style="display:inline"
-                  onsubmit="return confirm('Supprimer ce quiz ?');">
+                  data-confirm="{{ t('confirm_delete_quiz') }}">
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-              <button class="btn btn-sm btn-outline-danger">Supprimer</button>
+              <button class="btn btn-sm btn-outline-danger">{{ t('delete') }}</button>
             </form>
           {% endif %}
         </li>

@@ -2,6 +2,7 @@ from flask import Blueprint, render_template, request, redirect, url_for, abort,
 from flask_login import current_user
 from auth import role_required
 from courses import own_course_or_403, is_enrolled
+from i18n import t
 from models import db, Quiz, Question, Attempt
 
 quiz_bp = Blueprint('quiz', __name__)
@@ -60,7 +61,7 @@ def edit_quiz(quiz_id):
                     option_a=request.form.get(f'a{i}'), option_b=request.form.get(f'b{i}'),
                     option_c=request.form.get(f'c{i}'), option_d=request.form.get(f'd{i}')))
         db.session.commit()
-        flash('Quiz modifié.')
+        flash(t('flash_quiz_edited'))
         return redirect(url_for('courses.view_course', course_id=quiz.course_id))
     return render_template('teacher/quiz_edit.html', quiz=quiz)
 
@@ -72,7 +73,7 @@ def delete_quiz(quiz_id):
     course_id = quiz.course_id
     db.session.delete(quiz)
     db.session.commit()
-    flash('Quiz supprimé.')
+    flash(t('flash_quiz_deleted'))
     return redirect(url_for('courses.view_course', course_id=course_id))
 
 

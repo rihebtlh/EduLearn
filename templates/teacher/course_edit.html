@@ -1,20 +1,20 @@
 {% extends 'base.html' %}
-{% block title %}Modifier le cours · EduLearn{% endblock %}
+{% block title %}{{ t('edit_course_title') }} · EduLearn{% endblock %}
 {% block content %}
-<div class="page-head"><div><h1>Modifier le cours</h1><p class="sub">{{ course.titre }}</p></div></div>
+<div class="page-head"><div><h1>{{ t('edit_course_title') }}</h1><p class="sub">{{ course.titre }}</p></div></div>
 <div class="panel" style="max-width:800px">
   <form method="post">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="mb-3">
-      <label class="form-label" for="titre">Titre</label>
+      <label class="form-label" for="titre">{{ t('title') }}</label>
       <input class="form-control" id="titre" name="titre" value="{{ course.titre }}" required>
     </div>
     <div class="mb-3">
-      <label class="form-label" for="description">Description</label>
+      <label class="form-label" for="description">{{ t('description') }}</label>
       <textarea class="form-control" id="description" name="description" rows="5">{{ course.description }}</textarea>
     </div>
-    <button class="btn btn-primary">Enregistrer</button>
-    <a class="btn btn-outline-secondary" href="{{ url_for('courses.view_course', course_id=course.id) }}">Annuler</a>
+    <button class="btn btn-primary">{{ t('save') }}</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('courses.view_course', course_id=course.id) }}">{{ t('cancel') }}</a>
   </form>
 </div>
 {% endblock %}
